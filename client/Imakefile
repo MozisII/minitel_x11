@@ -1,0 +1,109 @@
+
+#include "../minitel.tmpl"
+
+
+
+LEX	= flex
+LFLAGS	= -L -I -8 -Sflex.skel
+
+INCS	=	minitel.h modem.h version.h win.h define.h
+
+SRCS	=	ecran.c \
+		global.c \
+		win.c \
+		minitel.c \
+		modem.c \
+		dumpwin.c \
+		teleinfo.c \
+		config.c \
+		control.c \
+		selection.c \
+		aide.c \
+		ext_jpeg.c \
+		load_old.c \
+		codes.l
+
+OBJS	=	ecran.o \
+		global.o \
+		win.o \
+		minitel.o \
+		modem.o \
+		codes.o \
+		dumpwin.o \
+		teleinfo.o \
+		config.o \
+		selection.o \
+		aide.o \
+		control.o \
+		ext_jpeg.o \
+		load_old.o
+
+OTHERS	=	Makefile \
+		Imakefile \
+		Minitel.ad \
+		Minitel-gry.ad
+
+MAN	=	minitel.man
+
+DEFINES		= $(CONFCPPFLAGS) $(OWCPPFLAGS)
+INCLUDES	= -I$(HOME)/lib/include
+
+LDLIBS		=	$(TOP)/jpeg/libmjpeg.a $(XAWLIB) $(XMULIB) $(XTOOLLIB) $(XLIB) $(SYS_LIBRRIES) $(EXTRA_LIBRARIES) $(OWLDLIBS)
+LOCAL_LDFLAGS	= $(OWLDFLAGS) -L$(TOP)/lib
+DEPLIBS		= $(TOP)/$(LIB_DIR)/libkey.a $(TOP)/jpeg/libmjpeg.a
+LOCAL_LIBRARIES	= -lkey
+
+AllTarget(minitel minitel.aide)
+
+NormalProgramTarget(minitel,$(OBJS),$(DEPLIBS),-L$(TOP)/$(LIB_DIR) $(LOCAL_LIBRARIES),)
+
+codes.c: codes.l flex.skel
+codes.o: codes.c
+win.h:	winhead.h extern.awk wincmpl.h
+	cp wincmpl.h win.h
+	awk -f extern.awk <winhead.h >>win.h
+
+
+SpecialObjectRule(win.o,,-DD_SERVER_NAME=\"$(D_SERVER_NAME)\" -DADD_FONT_PATH=\"$(ADD_FONT_PATH)\")
+
+DependTarget()
+InstallProgramWithFlags(minitel,$(MINITEL_INSTALL_BINDIR),-s -m 711 -o $(OWNER) )
+
+
+/*# Intall AppDefaults*/
+InstallAppDefaults(Minitel)
+InstallAppDefaults(Minitel-gry)
+
+/*# Install AppDefaults for OW3*/
+#if InstallAppDefFiles && InstallForOW3
+InstallNamedNonExec(Minitel.ad,Minitel,$(OWAPPDEFAULT))
+InstallNamedNonExec(Minitel-gry.ad,Minitel-gry,$(OWAPPDEFAULT))
+#endif
+
+MANSUFFIX	=	$(MANNSUFIXE)
+InstallManPage(minitel,$(MINITEL_INSTALL_MANNDIR))
+InstallManPage(minitelrc,$(MINITEL_INSTALL_MANNDIR))
+
+BuildIncludes(modem.h,$(INCLUDE_DIR),)
+
+sync:
+	@echo sync
+
+InstallNamedNonExec(minitel.aide,minitel.aide,$(MINITEL_LIB_PATH))
+
+Minitel.ad:	Minitel.ad.cpp $(TOP)/minitel.tmpl
+	$(CPP) -P -DMINITEL_LIB_PATH=$(MINITEL_LIB_PATH) < Minitel.ad.cpp > Minitel.ad
+
+minitel.aide: minitel.aide.n
+	groff -Tlatin1 < minitel.aide.n > minitel.aide
+	
+minitel.PS: minitel.aide.n minitel.aide.s
+	cat minitel.aide.s minitel.aide.n > minitel.tmp
+	groff < minitel.tmp > minitel.PS
+	$(RM)  minitel.tmp
+	
+clean::
+	$(RM)  minitel.tmp Minitel.ad
+
+distclean:: clean
+	${RM} Makefile Makefile.bak

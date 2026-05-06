@@ -1,0 +1,35 @@
+dnl Process this file with autoconf to produce a configure script.
+AC_INIT(version.h)
+
+AC_CONFIG_HEADER(config.h)
+
+dnl AC_PROG_INSTALL
+
+AC_STDC_HEADERS
+AC_HAVE_HEADERS([[regexp.h]])
+AC_HAVE_HEADERS(regex.h sys/termios.h)
+AC_HAVE_HEADERS(string.h memory.h sys/sockio.h sys/filio.h)
+AC_UNISTD_H
+AC_HAVE_FUNCS(bcopy memmove rindex innetgr re_comp)
+AC_MODE_T
+AC_OFF_T
+AC_PID_T
+AC_RETSIGTYPE
+AC_SIZE_T
+AC_UID_T
+
+AC_TIME_WITH_SYS_TIME
+
+dnl AC_LONG_FILE_NAMES
+
+dnl This is used to tell to jpeg package to use K&R or ANSI C compiler
+AC_PROGRAM_EGREP(MUST_USE_KNR,[#include "proto.h"
+#ifndef M_USE_PROTOS
+MUST_USE_KNR
+#endif
+],ANSI2KNR=ansi2knr C2O=.c.o,ANSI2KNR= C2O=nothing)
+
+AC_SUBST(ANSI2KNR)
+AC_SUBST(C2O)
+
+AC_OUTPUT(Makefile.cp)

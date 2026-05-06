@@ -1,0 +1,49 @@
+#! /usr/local/bin/bash
+
+PATH=/usr/5bin:$PATH
+
+PID=`ps -ax|grep miniteld|grep -v grep |head -1 |cut -c1-5`
+if [ -n "$PID" ]
+then
+	echo "daemon already running"
+	exit 0
+fi
+
+nohup ~/bin/etc/miniteld < /dev/null 2>&1 > ~/bin/etc/.miniteld.log &
+sleep 1
+PID=`ps -ax|grep miniteld|grep -v grep |head -1 |cut -c1-5`
+if [ -n "$PID" ]
+then
+	exit 0
+fi
+
+echo sleep 5
+sleep 5
+nohup /usr/local/etc/miniteld < /dev/null 2>&1 > /dev//console &
+sleep 1
+PID=`ps -ax|grep miniteld|grep -v grep |head -1 |cut -c1-5`
+if [ -n "$PID" ]
+then
+	exit 0
+fi
+
+echo sleep 15
+sleep 15
+nohup /usr/local/etc/miniteld < /dev/null 2>&1 > /dev//console &
+sleep 1
+PID=`ps -ax|grep miniteld|grep -v grep |head -1 |cut -c1-5`
+if [ -n "$PID" ]
+then
+	exit 0
+fi
+
+echo sleep 30
+sleep 30
+nohup /usr/local/etc/miniteld < /dev/null 2>&1 > /dev//console &
+sleep 1
+PID=`ps -ax|grep miniteld|grep -v grep |head -1 |cut -c1-5`
+if [ -n "$PID" ]
+then
+	exit 0
+fi
+echo "can not start daemon"

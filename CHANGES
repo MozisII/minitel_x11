@@ -1,0 +1,188 @@
+Last changes
+============
+
+Thu Nov  4 14:01:10 MET 1993
+
+Minitel	1.5.2
+-----------
+- Change Imakefile and minitel.tmpl for protability
+- Correct bug of exponential loop in client when a client toalize a long time
+  of connection.
+- Add a delay before display cursor when ask to set it. Increase the speed of
+  display.
+- Correct font of G double width.
+
+
+
+Minitel	1.5.1
+-----------
+- In daemon logfile is open and close each time a log is done. (to avoid than
+  long running server with removed log make big files with null)
+- In daemon host are handle by name or IP number.
+- Verification are made by IP number.
+- In client host are handle by name and IP number.
+- Comparaison are made by IP number in client.
+- Exchange of host between client and server are made by IP number.
+- Host addresse of server for service is detected by connection addresse and no
+  more by hostname in service definition (to go throught user bridge ).
+
+  CAUTION : next feature doesn't work then not documented in rest of package 
+- Enable miniteld to be lauch by inetd. daemon name must begin by "in.", inedt
+  must wait miniteld to die before relisten for connection. in.miniteld will
+  wait for connection 5 min after the last client left before die. When miniteld
+  is lauch by inetd it didn't log it's start and stop.
+
+- Make compatibylity with SVR4. A library was build to  handle differences. To
+  compile with SVR4 the flag SVR4 must be set at compile time. In our site
+  -SVR4 is added automatiqly by imake.
+- Correct bug in interpreting G2 combinaison (SYN 0 E -> numero E)
+- Had compatibility with prototype function and ansi C. Now compile with K&R and
+  ANSI C compilers. (see include/proto.h)
+- Now command from daemon to clients are sent in OOB to free the 8th bit. Next
+  version will incorpore JPEG wich need 8 bit. Now a OOB byte which is the
+  command word is sent, argument are sent after in normal flow. In client side
+  ask to receive OOb in normal band. If a OOB mark is found it read command
+  word from normal flow and the arguments.
+- Now minitel app deiconify and raised on connection.
+- Now daemon inform user that it will be deconnect at 1 * TIMEOUT and 
+  1/4 TIMEOUT. Time before timeout is sent after M_WILL_END cmd on 1 unsigned
+  char, then can't be more than 255 sec. This TIMEOUT is configurable by
+  TIME_TO_LIVE in miniteld.h. By default it's 2 minutes.
+- Correct postion of Key translation for Copy/Paste (L6/L8) to put it before
+  general Key translation. Remove CLIPBOARD from select-end() translation.
+  selection is owned only when Copy is press.
+- Add uncoding of jpeg codes like Minitel photo. The zone were the picture will
+  be print is tagged and when all picture is received it is transmit to jpeg
+  decoder that map it on screen. photo are scrolled like text but don't care
+  about "mode /page/rouleau" and is croped by edges of screen.
+- Change format of save page. Now the format is portable. A new procedure enable
+  the load of old format. New format also contain jpeg extention.
+- To reduce the start up time and resource comsuption the control panel, the
+  player and the aide are create when necesary only.
+- Popup are now placed to make default button under pointer.
+- Add speed index in player window.
+- Change Minitel.ad to enable popup menu to work with a modifier key set
+  (Lock, Mod1, Mod2, Mod3, Mod4)
+- All shell widget are now managed by WM. They appear in manner that the middle
+  of a button (Ok) or other widget will be under pointer.
+
+
+
+Minitel	1.5.0
+-----------
+- Install accelerators
+- Change daemon structure and make modules of communications
+- Add X25 (Sunlink) + PAVI communication
+- Allow several modem line with connect/unconnect/special number per line
+- Add control of RS232 signal lines (108, 106 ...<=> CTS, RTS ...) in device
+  description file (minitel.dev)
+- Add stty commands in control info in device description file (minitel.dev)
+- Add a multi servers researchs in client.
+- Add "try also servers ..." from servers
+- Add focus management in input field of client
+- Change shell type of popups and handle Window Manager close command (no more
+  connection close Xt ... error messages)
+- Change FontPath manipulation. Add only complementary fontpath if can't load
+  fonts. Complementary fontpath is definable in ressources and command args.
+- Add a log window and an info banner.
+- Add multi servers/communication type services.
+- Changes services acces menu to support multi servers sources.
+- Add Copy and Paste from/to minitel screen. Usable with Shifting buttons.
+- Add \E and \e in v23 device configuration file (minitel.dev) filter for
+  wait/dont-wait echo.
+- Add compose chars (Compose+accent+letter or Compose+letter+accent or
+  functions keys)
+- Add Cancel feature when waiting in a queue of server to try an other server.
+
+Minitel	1.4.3
+-----------
+- Correct a bug in wait_for ( was returning OK on timeout)
+- Correct some bug in miniteld of bad located close and ...
+- Correct bug in codes.l
+- Use flex with a special flex.skel
+- Use XtMainLoop() and call lex() each time got char; change all input process
+- Add smooth display and replay speed.
+- Add init string in control panel.
+- Change carret display in control panel
+- Could update control panel per item
+
+Minitel	1.4.2
+-----------
+- Correct bug in daemon that scratch when service code was empty.
+- Beauty the presentation when select service.
+
+Minitel	1.4.1
+-----------
+- Correct bug about creation of .minitelrc if does not exist. (Didier MARION)
+- Correct bug about reading empty string field in .minitelrc. (Didier MARION)
+- Correct bug of looping in miniteld when "racroche" when in "T" not dialing
+  or connected
+- In miniteld for direct services acces add Ok/Cancel fields for each numbers
+
+
+Minitel	1.4.0
+-----------
+- Change identification procedure. Now communication is not crypted. We just
+  assume that client is ok and don't comm. throug another ip station.
+- Correct protocol send that was dropped all the time.
+- Correct aquitement var.
+- Make cheaper in bitmaps if DRCS not used and works like a minietl 1B if
+  can't be allocated.
+- Correct a bug to handle emptyu string in press_button() function
+- Correct a bug to analyze CSI Pn ; Pn H without Pns and ;
+- Correct a bug of a gost cursor in insert line code
+- Handle C0/No C0 and "clavier etendue" ON/OFF for Cursors
+- Correct a bug on screen update
+- Remove X functions from signal handlers
+- Correct a bugs in crypted communications
+- Add better msg receive for daemon
+- Add more error messages
+- Add version exchange between server/clients
+- Add Text ascii screen copy
+- Correct tty speed from 2400 bauds to 1200 bauds.
+- Change widget tree for ecran, boitier_minitel and menus
+- Add a control panel.
+- Add config file
+- Add an optional annex keyword button box
+- Add a user timer of connection
+
+Minitel	1.3.4
+-----------
+- Add compatibility with X11R4 (OpenWindow)
+- Emulate Minitel 2 with DRCS (remote load characters set)
+
+Minitel	1.3.3
+-----------
+- Add access to telephone-number/services-code
+- Add "word select + ENVOI" by double click on a word
+
+Minitel	1.3.2
+-----------
+- Ask username and password and verify on server station if bad Key.
+- Add PAD-X3 ressource (padX3 & PadX3)
+
+Minitel	1.3.1
+-----------
+- Run with "Mode Mixte"
+
+Minitel	1.3.0
+-----------
+- Handle "clavier etendue" ON/OFF for les CTRL
+- Add duration limits on communication by number
+- Change priority of list in authorization file: First match, first used.
+
+Minitel	1.2.1
+-----------
+- Correct extern input of ctrl modem in w_change_input();
+- Deal with lock files for uucp
+- Handle compatibility PAD-X3
+- Add Couleur/Dither/Niveaux de Gris/Monochrome dans le menu Config
+- Add A fonction to handle colors view change.
+
+
+Minitel	1.2.0
+-----------
+
+First public one.
+
+

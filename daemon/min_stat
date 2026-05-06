@@ -1,0 +1,73 @@
+#! /usr/local/bin/bash
+
+LOG=/var/log/minitel.log
+
+NBR_N=$(egrep "connected on" $LOG|wc -l)
+
+N4XX=$(egrep "connected on.*[   ](4[0-9]*)$" $LOG|wc -l)
+N3613=$(egrep "connected on.*[   ](3613)$" $LOG|wc -l)
+N3614=$(egrep "connected on.*[   ](3614)$" $LOG|wc -l)
+N3615=$(egrep "connected on.*[   ](3615)$" $LOG|wc -l)
+N11=$(egrep "connected on.*[   ](11)$" $LOG|wc -l)
+
+NSERVICE=$(egrep " service.* code " $LOG|wc -l)
+NREJECT=$(egrep "Reject" $LOG|wc -l)
+NLEAVE=$(egrep " without " $LOG|wc -l)
+
+NPERS=$(egrep " ask | service.* code " $LOG|cut -c25-33|sort -u|wc -l)
+
+TPS=$[$(egrep "^.*\#0x.*$" $LOG|sed -e "s/^.*\#\(.*\)$/\1+/")0]
+TPSI=TPS
+#TPSJ=$[$TPSI/(3600*24)]
+#TPSI=$[$TPSI-TPSJ*(3600*24)]
+TPSH=$[$TPSI/(3600)]
+TPSI=$[$TPSI-TPSH*(3600)]
+TPSM=$[$TPSI/(60)]
+TPSS=$[$TPSI-TPSM*(60)]
+
+echo "Il a eut "$NBR_N" communications etablies par le serveur "$(hostname)
+echo "----------------------------------------"
+echo "dont |	"$N3615"  	| 3615"
+echo "     |	"$N3614"  	| 3614"
+echo "     |	"$N3613"  	| 3613"
+echo "     |	"$N11"  	| 11"
+echo "     |	"$N4XX"  	| 4x xx xx xx"
+echo "     |	 "$[$NBR_N-$N3615-$N3614-$N3613-$N11-$N4XX]"  	| autres ou erreurs"
+echo "----------------------------------------"
+echo "Il y a eut "$NSERVICE" appel aux services directs (appeler un service)"
+echo "et "$NPERS" personnes differentes l'on utilise."
+echo
+#echo "Le temps cummule de connexion est de "$TPSJ"j "$TPSH"h "$TPSM"min "$TPSS"sec."
+echo "Le temps cummule de connexion est de "$TPSH"h "$TPSM"min "$TPSS"sec."
+echo
+echo "Il y a eut "$NREJECT" numeros refuses"
+echo "et "$NLEAVE"  annulations avant la connexion."
+echo
+
+echo "Statistique des 10 personnes se connectant le plus souvent"
+egrep " disconnect " $LOG > /tmp/conn.lst
+cut -c25-33 /tmp/conn.lst > /tmp/user.lst
+ULIST=$(sort -ub /tmp/user.lst)
+rm -f /tmp/nbr.lst
+touch /tmp/nbr.lst
+rm -f /tmp/tps.lst
+touch /tmp/tps.lst
+for USER in $ULIST; do
+  egrep $USER"@" /tmp/conn.lst > /tmp/one.lst
+  echo $USER"      	->	"$(wc -l /tmp/one.lst) >> /tmp/nbr.lst
+  echo $USER"      	->	"$[($(sed -e "s/^.*\#\(.*\)$/\1+/" /tmp/one.lst)0)/60] >> /tmp/tps.lst
+done
+
+echo "User		|	Nbr"
+echo "----------------------------------------"
+sort -nr +2 -3 /tmp/nbr.lst|head -10
+echo
+
+echo "Statistique des 10 personnes se connectant le plus longtemps"
+echo "User		|	Temps (min)"
+echo "----------------------------------------"
+sort -nr +2 -3 /tmp/tps.lst|head -10
+echo
+
+rm -f /tmp/conn.lst /tmp/user.lst /tmp/one.lst /tmp/nbr.lst /tmp/tps.lst
+

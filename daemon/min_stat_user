@@ -1,0 +1,53 @@
+#! /usr/local/bin/bash
+
+if [ $# != 1 ]
+then
+	echo "Usage: "$0" username"
+	exit
+fi
+
+USER=$1
+
+LOG=/var/log/minitel.log
+
+NBR_N=$(egrep $USER"@.*connected on" $LOG|wc -l)
+
+N4XX=$(egrep $USER"@.*connected on.*[   ](4[0-9]*)$" $LOG|wc -l)
+N3613=$(egrep $USER"@.*connected on.*[   ](3613)$" $LOG|wc -l)
+N3614=$(egrep $USER"@.*connected on.*[   ](3614)$" $LOG|wc -l)
+N3615=$(egrep $USER"@.*connected on.*[   ](3615)$" $LOG|wc -l)
+N11=$(egrep $USER"@.*connected on.*[   ](11)$" $LOG|wc -l)
+
+NSERVICE=$(egrep $USER"@.* service.* code " $LOG|wc -l)
+NREJECT=$(egrep $USER"@.*Reject" $LOG|wc -l)
+NLEAVE=$(egrep $USER"@.* without " $LOG|wc -l)
+
+TPS=$[$(egrep "^.*"$USER"@.*\#0x.*$" $LOG|sed -e "s/^.*\#\(.*\)$/\1+/")0]
+TPSI=TPS
+# TPSJ=$[$TPSI/(3600*24)]
+# TPSI=$[$TPSI-TPSJ*(3600*24)]
+TPSH=$[$TPSI/(3600)]
+TPSI=$[$TPSI-TPSH*(3600)]
+TPSM=$[$TPSI/(60)]
+TPSS=$[$TPSI-TPSM*(60)]
+
+echo "Statistique pour "$USER
+echo
+echo $USER" a eut "$NBR_N" communications etablies par le serveur  "$(hostname)
+echo "----------------------------------------"
+echo "dont |	"$N3615"  	| 3615"
+echo "     |	"$N3614"  	| 3614"
+echo "     |	"$N3613"  	| 3613"
+echo "     |	"$N11"  	| 11"
+echo "     |	"$N4XX"  	| 4x xx xx xx"
+echo "     |	 "$[$NBR_N-$N3615-$N3614-$N3613-$N11-$N4XX]"  	| autre(s) ou erreur(s)"
+echo "----------------------------------------"
+echo $USER" a fait "$NSERVICE" appel aux services directs (appeler un service)."
+echo
+#echo "Le temps cummule de connexion est de "$TPSJ"j "$TPSH"h "$TPSM"min "$TPSS"sec."
+echo "Le temps cummule de connexion est de "$TPSH"h "$TPSM"min "$TPSS"sec."
+echo
+echo $USER" a eut "$NREJECT" numeros refuses"
+echo "et "$NLEAVE"  annulations avant la connexion."
+echo
+

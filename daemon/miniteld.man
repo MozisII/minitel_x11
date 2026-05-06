@@ -1,0 +1,109 @@
+.TH MINITELD 1 "22 October 1993"
+.SH NAME
+.LP
+miniteld - a minitel server daemon
+.SH SYNOPSIS
+.LP
+.B
+miniteld 
+-\fBv\fR|-\fBh\fR|{[-\fBd\fR 
+.I
+debug_level\fR] 
+[-\fBl\fR 
+.I
+log_file_name\fR] 
+[-\fBa\fR 
+.I
+auth_file_name\fR] 
+[-\fBc\fR 
+.I
+device_file_name\fR]}
+.B
+.SH DESCRIPTION
+.LP
+.B
+miniteld 
+is the server side of a minitel emulator\&.
+.LP
+.B
+miniteld 
+uses a tty device port to communicate with the modem\&. At the other side, it uses a TCP/IP communication with the client\&'s 
+.I
+minitel\fR\&.
+.LP
+When the client connects to the server, the client is identified as an authorized client by a crypt key\&. If the client give an invalid key, the daemon ask a password for the specified user\&. The password is check within local password database and if exact use the specified identity\&.
+.LP
+When the client enquires for dialing, the number is checked to see if it is authorized by a user-netgroup-number association file\&. If the modem is free, miniteld take the phone line, dials the number and when the communication with the service server is established it puts the minitel client on the modem\&. If the line is not free, the client is put in a queue and informed of its position in the queue\&.
+.LP
+The authorization contain also a limit of the maximum time that a user can phone to a number\&. When the limit is reached the daemon cut the communication\&. It advise user 2 min and 30 sec before that communication closed\&.
+.LP
+When the client or the service server closes the communication, the miniteld frees the line and if there is a client in the waiting queue, it passes the line to the client and informs other clients in the queue of their new position\&.
+.LP
+Administrator of minitel database could also offer the access to some services that are defined by couple phone number/access code\&. The client can ask for this list to daemon\&. When client had the list it could choose one service by its position in the list and ask to daemon to access to the service\&. The dameon will phone to the number, wait for the invitation to enter code from connect point, then the dameon send the code of services, wait for the service connection signal and then establish link between client and service\&. When service close connection and the miniteld received an other invitation to enter code it hangup\&. The descriptions of these services are in the authorization file\&. See the README file for syntaxe\&.
+.LP
+You can force 
+.B
+miniteld 
+to reread the service description file with the signal 
+.B
+HUP\fR\&.
+.LP
+The daemon uses a device config file to access and discus with the modem\&. This file look like 
+.I
+uucp(1C) 
+configs files\&. It set also a lock file when it uses to a modem\&. This lock is compatible with 
+.I
+uucp(1C)\fR\&.
+.LP
+All communication requests, connections and hangups are written in a log file\&.
+.LP
+For the device description file and the authorization/services file see README from package\&.
+.LP
+To stop cleanly the daemon use the signal 
+.B
+TERM\fR\&.
+.SH OPTIONS
+.LP
+-\fBv\fR:\fR version query\&.
+.LP
+-\fBh\fR:\fR help query with default paths\&.
+.LP
+-\fBd\fR 
+.I
+debug_level\fR: Sets debug level to 
+.I
+debug_level\fR\&. The quantity of message increase with level\&. Default is 0\&.
+.LP
+-\fBl\fR 
+.I
+log_file_name\fR: Specifies a new log file\&. Default is /var/log/minitel\&.log\&.
+.LP
+-\fBa\fR 
+.I
+auth_file_name\fR: Specifies a new authorization file\&. Default is /usr/local/lib/minitel/minitel\&.auth\&.
+.LP
+-\fBc\fR 
+.I
+device_file_name\fR: Specifies a new device desciption file\&. Default is /usr/local/lib/minitel//minitel\&.dev\&.
+.SH FILES
+.LP
+/usr/local/lib/minitel/minitel\&.dev: device and modem description\&.
+.LP
+/usr/local/lib/minitel/minitel\&.auth: authorization number and services file\&.
+.LP
+/var/log/minitel\&.log: log file\&.
+.LP
+/usr/spool/locks/LCK\&.\&.*: lock file for modem access\&.
+.SH SEE ALSO
+.LP
+.I
+minitel(n), uucp(1C), 
+System and Network Administration\&.
+.SH WARNING
+miniteld has only been tested on a Sun 4 and with an hayes compatible mode\&.
+.SH COPYRIGHT
+.LP
+Copyright Sylvain Meunier 1992-1993\&. See Copyright file from source for a full statement of rights and permissions\&.
+.SH AUTHOR
+.LP
+Sylvain Meunier (ENST)\&. Email: meunier@inf\&.enst\&.fr

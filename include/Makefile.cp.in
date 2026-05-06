@@ -1,0 +1,15 @@
+# Complements for Makefiles
+# used by jpeg Makefile to detect if using K&R or ANSI C
+#
+
+
+all:: @ANSI2KNR@
+
+@C2O@:
+	./ansi2knr $*.c tmpansi.c
+	$(CC) $(CFLAGS) -c tmpansi.c
+	mv tmpansi.o $@
+	$(RM) tmpansi.c
+
+clean::
+	$(RM) tmpansi.c @ANSI2KNR@

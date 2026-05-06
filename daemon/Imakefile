@@ -1,0 +1,88 @@
+#define PassCDebugFlags CDEBUGFLAGS='$(CDEBUGFLAGS)'
+
+#include "../minitel.tmpl"
+
+#if	FWithVXX
+SRCS_VXX	= v23.c
+INCS_VXX	= v23.h
+OBJS_VXX	= v23.o
+#else
+SRCS_VXX	=
+INCS_VXX	=
+OBJS_VXX	=
+#endif
+
+#if	FHasSunLink
+SRCS_SLK	= x25.c
+INCS_SLK	=
+OBJS_SLK	= x25.o
+#else
+SRCS_SLK	=
+INCS_SLK	=
+OBJS_SLK	=
+#endif
+
+#if	FWithX25
+SRCS_X25	=
+INCS_X25	= x25.h
+OBJS_X25	=
+#else
+SRCS_X25	=
+INCS_X25	=
+OBJS_X25	=
+#endif
+
+#if	FWithX29
+SRCS_X29	= pavi.l
+INCS_X29	= x29.h
+OBJS_X29	= pavi.o
+#else
+SRCS_X29	=
+INCS_X29	=
+OBJS_X29	=
+#endif
+
+SRCS_COM	= $(SRCS_VXX) $(SRCS_SLK) $(SRCS_X25) $(SRCS_X29)
+INCS_COM	= $(INCS_VXX) $(INCS_SLK) $(INCS_X25) $(INCS_X29)
+OBJS_COM	= $(OBJS_VXX) $(OBJS_SLK) $(OBJS_X25) $(OBJS_X29)
+
+/**/#LOCAL_LIBRARIES	= $(TOP)/lib/lkey.a 
+LOCAL_LIBRARIES	= $(TOP)/$(LIB_DIR)/libkey.a 
+DEPLIBS		= $(TOP)/$(LIB_DIR)/libkey.a 
+
+DEFINES		= $(CONFCPPFLAGS)
+
+#if FHasSunLink
+INCLUDES	= $(SUNLINK_INCLUDES)
+#endif
+
+LEX	= flex
+
+SRCS	= miniteld.c $(SRCS_COM)
+OBJS	= miniteld.o $(OBJS_COM)
+INCS	= miniteld.h $(INCS_COM)
+
+MANSUFFIX	=	$(MANNSUFIXE)
+
+ALLFILES	= $(SRCS) $(INCS)
+
+AllTarget(miniteld)
+
+pavi.c	: pavi.l
+	$(RM) $*.c
+	$(LEX) -I -t $< > $*.c
+
+NormalProgramTarget(miniteld,$(OBJS),$(DEPLIBS),$(LOCAL_LIBRARIES),)
+
+SpecialObjectRule(miniteld.o,,-DAUTH_FILE_NAME=\"$(AUTH_FILE_NAME)\" -DDEVICE_FILE_NAME=\"$(DEVICE_FILE_NAME)\" -DLOG_FILE_NAME=\"$(LOG_FILE_NAME)\" )
+
+InstallProgramWithFlags(miniteld,$(MINITELD_INSTALL_BINDIR),-s -m 711 -o $(D_OWNER))
+InstallProgramWithFlags(min_stat,$(MINITEL_LIB_PATH),-m 755 -o $(D_OWNER))
+InstallProgramWithFlags(min_stat_user,$(MINITEL_LIB_PATH),-m 755 -o $(D_OWNER))
+
+InstallManPage(miniteld,$(MINITEL_INSTALL_MANNDIR))
+
+DependTarget()
+
+distclean:: clean
+	${RM} Makefile Makefile.bak

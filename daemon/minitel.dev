@@ -1,0 +1,7 @@
+VXX_START
+
+/dev/cua1	=W-,!!	""\c ~5~8\c ~7~6\c ^8^5STTY=1200\p\r\EAT%M1 OK \pATD\T CONNECT
+		""\c +++\d\r\EATH0\r~5~8 ~6~7\c
+		;1;16W;19W
+
+VXX_END

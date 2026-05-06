@@ -1,0 +1,298 @@
+/****************************************************************************
+
+	MINITEL.tmpl
+
+	This file contains a template for definitions used in the 
+	minitel imake build system.  You can edit these if
+	necessary for your system.
+
+ ****************************************************************************/
+
+/**/# ------------------------------------------------------------------------
+/**/# Start of minitel.tmpl Definitions
+#ifndef NullParameter
+#define NullParameter
+#endif
+
+/*
+ * This next macro defines destination directory for minitel package. This will
+ * be used has prefix for numeral files used by minitel.
+ */
+MINITEL_LIB_PATH = /usr/local/lib/minitel
+
+
+OPENWINHOME	= /usr/openwin
+
+/*
+ * Define this flags as YES if you want minitel (client and daemon) to support
+ * modem communications (VXX for V23,...). No special needs for this option.
+ * Define as NO elsewhere.
+ */
+#define	FWithVXX		YES
+
+/*
+ * Define this flags as YES if you want minitel client to support
+ * SunLink communication. Sunlink is a package that permits to use X25 
+ * communications. minitel will build client to add SunLink X25 communications
+ * in menus.
+ * Define as NO elsewhere.
+ */
+#define	FClientX25		YES
+
+/*
+ * Define this flags as YES if you want minitel daemon to support
+ * SunLink communication. Sunlink is a package that permits to use X25 
+ * communications. minitel will build a X29/PAVI part to connect directly to
+ * videotex or text servers. You need SunLink includes and kernel to compile 
+ * and/or execute it.
+ * Define as NO elsewhere.
+ */
+#define	FHasSunLink		NO
+
+
+/*
+ * If you have SunLink define additionnal path to find SunLink includes.
+ * Use cc syntaxe: -Iinclude_path -Iinclude_path
+ */
+#if FHasSunLink
+SUNLINK_INCLUDES	= 	-I$(HOME)/lib/include
+SUNLINK_INCLUDES	= 	-I$(HOME)/lib/gcc -I$(HOME)/lib/include
+#endif
+
+/*
+ * Define CompileWithOW3 as YES if you want to compile with OpenWindow 3.0.
+ * minitel client will compile with OpenWindow 3.0 includes and library.
+ * ( see README for more information about OW 3.0 )
+ * Define as NO elsewhere.
+ */
+#define	CompileWithOW3	NO
+
+/*
+ * Define InstallForOW3 as YES to install minitel for OW 3.0 (non exclusive with
+ * MIT X11 product).
+ * minitel will compile and install OW 3.0 requirement. (fonts, app-defaults...)
+ * Define as NO elsewhere.
+ */
+#define InstallForOW3	YES
+
+#if InstallForOW3
+OWAPPDEFAULT	= $(OPENWINHOME)/lib/app-defaults
+#endif
+
+/*
+ * Give the revision of X11 for which fonts will be build. Revision 3 is
+ * usable with X11R{3,4,5}. 4 is usable with X11R{4,5}. 5 is usable with
+ * X11R5 only. (Not used for pure OW 3.0 version)
+ * 3->5 <=> biggest and slowest to smallest, fastest and portable.
+ */
+#define	BuildFontsForX11R      5
+
+/* 
+ * This path will be the default path that will be automaticly add to FontPath
+ * of X11 server if minitel can't load Minitel fonts. This value could be
+ * override at execution time with addFontPath (Class AddFontPath) resource
+ * and/or -addfontpath argument
+ */
+ADD_FONT_PATH = $(MINITEL_LIB_PATH)/fonts
+
+/*
+ * This macro defines the default host server that will be called by minitel 
+ * if no server defined in X resources or .minitelrc.
+ */
+D_SERVER_NAME = bidon.enst.fr
+
+/*
+ * This 3 macros defines locations of differents daemon files. LOG_FILE_NAME
+ * define file where log of daemon will be put. AUTH_FILE_NAME define
+ * file to be used for acces authorizations and available minitel services.
+ * DEVICE_FILE_NAME define the file where device acces are defined.
+ */
+LOG_FILE_NAME		= /var/log/minitel.log
+AUTH_FILE_NAME		= $(MINITEL_LIB_PATH)/minitel.auth
+DEVICE_FILE_NAME	= $(MINITEL_LIB_PATH)/minitel.dev
+
+
+/**/# CC = cc -pipe
+/**/# CC = cc 
+#ifdef HasGcc
+# undef HasGcc
+#endif
+
+#define HasGcc	YES
+
+#if HasGcc
+# ifdef CcCmd
+#    undef CcCmd
+# endif
+# define CcCmd  gcc -fstrength-reduce -fpcc-struct-return  -ansi
+/*
+# define CcCmd  gcc -fstrength-reduce -fpcc-struct-return  
+*/
+CC = CcCmd
+
+/* CDEBUGSFLAGS for gcc compile */
+/* add -DSVR4 for SVR4 systems if not already defined on your X template */
+CDEBUGFLAGS = -DBeta -Wall 
+CDEBUGFLAGS = -DBeta -Wall -g -DLOCAL_TESTS
+CDEBUGFLAGS = -DBeta -Wall -g
+CDEBUGFLAGS = -DBeta -O
+CDEBUGFLAGS = -O
+
+#else
+
+/* CDEBUGSFLAGS for cc compile */
+CDEBUGFLAGS = -g -DBeta -DLOCAL_TESTS
+/* add -DSVR4 for SVR4 systems if not already defined by your X template */
+CDEBUGFLAGS = -O -DBeta
+CDEBUGFLAGS = +O1
+CDEBUGFLAGS = -O 
+
+#endif
+
+
+/*
+ * If you compile with OpenWin 3.0 ( see README for OW 3.0 ) and
+ * if the environnement variable OPENWINHOME is not defined
+ */
+
+#if CompileWithOW3
+OWCPPFLAGS	= -I$(OPENWINHOME)/include
+OWLDFLAGS	= -L$(OPENWINHOME)/lib
+OWLDLIBS	= -lm
+#else
+OWCPPFLAGS	=
+OWLDFLAGS	=
+OWLDLIBS	=
+#endif
+
+/**/
+#if FClientX25
+CLIENTX25_DEFINES = -DClientX25
+#else
+CLIENTX25_DEFINES =
+#endif
+
+#if FHasSunLink
+SUNLK_DEFINES	= -DHasSunLink
+#else
+SUNLK_DEFINES	=
+#endif
+
+#if FWithVXX
+VXX_DEFINES	= -DWithVXX
+#else
+VXX_DEFINES	=
+#endif
+
+/*
+ * Is there X25 ability. 0 could be any other define for new X25 communication
+ * package.
+ */
+#if FHasSunLink || 0
+#   define	FWithX25 YES
+X25_DEFINES	= -DWithX25
+#else
+#   define	FWithX25 NO
+X25_DEFINES	=
+#endif
+
+/*
+ * Is there X29 module necesity ?. 0 could be any other define for new
+ * communication packag that need X29 module.
+ */
+#if FWithX25 || 0
+X29_DEFINES	= -DWithX29
+#   define	FWithX29 YES
+#else
+X29_DEFINES	=
+#   define	FWithX29 NO
+#endif
+
+CONFCPPFLAGS = $(SUNLK_DEFINES) $(VXX_DEFINES) $(X25_DEFINES) $(X29_DEFINES) $(CLIENTX25_DEFINES)
+
+/*---------------------------------------------------------------------------*
+
+	The followed lines might be helpful for your system.  Uncomment
+	them if you want to enable them.
+
+ *---------------------------------------------------------------------------*/
+
+/* MKDIRHIER = /bin/sh $(PROJECTDIR)/utils/mkdirhier.sh */
+
+/* Because OW 3.0 is a bad package */
+/* MKDIRHIER = $(BINDIR)/mkdirhier */
+
+/* EXTRA_LOAD_FLAGS = /usr/lib/libdl.so.1.0 */
+
+/* Solaris 2 and OW xmkmf */
+/* EXTRA_LOAD_FLAGS = -lsocket -lnsl  */
+
+/*---------------------------------------------------------------------------*
+
+	These directories and flags are the final installation locations for
+	the files.  Once everything is built, a make install will move the
+	binaries and man pages and libraries and includes to the directories
+	listed below.
+
+ *---------------------------------------------------------------------------*/
+
+
+/* Fonts locations *** CHANGED SINCE VERSION  1.2.X ***	*/
+MINITEL_FONT_PATH = $(MINITEL_LIB_PATH)/fonts
+
+/* minitel intallation dir */
+MINITEL_INSTALL_BINDIR = /usr/local/bin
+
+/* miniteld intallation dir */
+MINITELD_INSTALL_BINDIR = /usr/local/etc
+
+/* minitel intallation owner */
+OWNER		= bin
+/* daemon intallation owner */
+D_OWNER		= bin
+
+
+/* All in this ifdef-endif should be ignored */
+#ifdef toto
+/* app-defauts and fonts intallation owner */
+X_OWNER		= bin
+#endif
+/* End of ignored part */
+
+/*
+ * Position of mans
+ */
+MANDIR		= /usr/local/man/man
+MANNSUFIXE	= n
+MINITEL_INSTALL_MANNDIR = $(MANDIR)$(MANNSUFIXE)
+
+/*
+ * Local minitel project include dir.
+ */
+INCLUDE_DIR	= include
+
+/*
+ * Local minitel project lib dir.
+ */
+LIB_DIR		= lib
+
+BUILDINCDIR	= $(TOP)
+EXTRA_INCLUDES	= -I$(TOP)/$(INCLUDE_DIR)
+
+
+/* Compatibility with old Imake.rules (older X11R5) */
+#ifndef MakeDir
+#define MakeDir(dir) DirFailPrefix@if [ -d dir ]; then set +x; \	@@\
+		else (set -x; $(MKDIRHIER) dir); fi
+#endif
+
+#ifndef InstallNamedNonExec
+#define InstallNamedNonExec(srcname,dstname,dest)			@@\
+install:: srcname							@@\
+	MakeDir($(DESTDIR)dest)						@@\
+	$(INSTALL) -c $(INSTDATFLAGS) srcname $(DESTDIR)dest/dstname
+
+#endif /* InstallNamedNonExec */
+
+/**/# End of MINITEL.tmpl Definitions
+/**/# ------------------------------------------------------------------------

@@ -1,0 +1,526 @@
+Wed Oct 13 21:47:16 MET 1993
+
+				MINITEL (1.5.1)
+				===============
+
+CAUTION
+=======
+
+  Copyright 1992-1993 Sylvain Meunier
+
+  Permission to use, copy, modify, distribute this software and
+  its documentation for any purpose is hereby granted without fee,
+  provided that the above copyright notice appear in all copies and that
+  both that copyright notice and this permission notice appear in
+  supporting documentation, and that the name of Sylvain Meunier not be used
+  in advertising or publicity pertaining to distribution of the software
+  without specific, written prior permission.  Sylvain Meunier makes no
+  representations about the suitability of this software for any purpose.
+  It is provided "as is" without express or implied warranty.
+
+  Sylvain Meunier disclaims all warranties with regard to this software,
+  including all implied warranties of merchantability and fitness, in no
+  event shall Sylvain Meunier be liable for any special, indirect or
+  consequential damages or any damages whatsoever resulting from loss of use,
+  data or profits, whether in an action of contract, negligence or other
+  tortious action, arising out of or in connection with the use or performance
+  of this software.
+
+
+DESCRIPTION
+===========
+
+Minitel is a X11 interface of Minitel 1B + 10B + 2 using the client/server
+methode and using several types of communication link (via modem, X25, ...).
+It use the client/server model.
+
+	Minitel is build to work with colors or with black&white framebuffers.
+It must compile with no or minor changes on:
+
+CC	Arch		OS			X window
+-------------------------------------------------------------------------------
+cc	Sun3		SunOS 4.1		X11R4
+gcc&cc	Sun4		SunOS 4.1.x		X11R5 ou OW 3.x (avec patch)
+gcc	Sun4		SunOS 5.2 - Solaris 2.2 X11R5 ou OW 3.2	**
+cc	HP 9000/7xx	HP-UX 08 & 09.01	X11R5
+gcc	PC		LINUX Vxxx		X11R5 		> *** <
+
+	It's build with X11R5, X11R4 or OpenWindow 3.x *. It uses XIntrinsic and
+Athena widget.
+
+	It only uses a lock file to deal with uucp. It deals with a queuing
+system that informs users of their position on the queue.
+
+
+*   - You nead to patch Xmu library for OpenWindow 3.0.
+    - Uncommnent line for MKDIRHIER in minitel.tmpl because OW Project.tmpl is
+      badly configured.
+    - mkfontdir from OW is bugged then use X11 MIT one if you need it (I think
+      that if you have /usr/bin/X11 before /usr/openwin/bin in your path it's
+      OK).
+**  On Solaris with OpenWindow you may have to add -lsocket -lnsl as libraries.
+*** CAUTION LINUX need a function to identify serial number or similat thing in
+    unique_id.c. Try to write one but never test or compiled it
+
+
+
+
+CONTENTS
+========
+
+	client/	contains clients sources
+	client/bitmaps/ contains bitmaps for dithering and buttons.
+	daemon/ contains daemon server sources and configuration files
+	include/ contains common includes
+	lib/ contains common libs
+	jpeg/ contains jpeg libs
+	fonts/ contains fonts.
+	log/ contains examples of session for recorder/player.
+	pg/ contains examples of page.
+
+	Some files are part of the distribution but may be rebuilt with
+apropriate tools. They are no deleted when make clean:
+	include/configure
+	client/codes.c
+	client/minitel.aide
+	client/minitel.PS
+	daemon/pavi.c
+
+
+
+INSTALLATION
+============
+
+*YOU MUST:
+	- Edit minitel.tmpl and ajust flags. Select desired option has HasVXX orHasSunLink for example, HasGcc or not. No needs to touch to Imakefiles.
+
+	- Edit function make_key in key.c to make a crypt function (to certify
+client). This should be a crypt fonction local to your site. You can use crypt
+library with local password or pseudo-random generators.
+
+
+*YOU MAY:
+	- Edit services.add & client/modem.h to change tcp port if your system
+	  is already using this one (4147).
+
+	- Edit MIniteld.ad if necessary (for print command and servers list for
+					     example).
+
+	 Now type commands:
+	 xmkmf
+	 make World
+	 make install
+	 make install.man
+
+	 > Minitel compiles the daemon miniteld and the client minitel. It also
+compiles fonts for your local site.
+
+For future recompilations, if Imakefiles nor minitel.tmpl are not modified
+just type
+
+	make
+
+------------------------------*-*-*-*-*-*-*-*-*-------------------------------
+
+	      **** CAUTION from version 1.5.1 ****
+
+All files have there names trunc to 14 chars.
+Default locations and names of ressources and config files had changes:
+/etc/security/minitel.auth is now /usr/local/lib/minitel/minitel.auth
+/usr/lib/uucp/minitel.dev is now /usr/local/lib/minitel/minitel.dev
+/usr/lib/X11/app-defaults/MInitel is now /usr/lib/X11/app-defaults/Minitel
+/usr/lib/X11/app-defaults/MInitel-grey is now
+					/usr/lib/X11/app-defaults/Minitel-gry
+/usr/openwin/lib/app-defaults/MInitel is now
+					/usr/openwin/lib/app-defaults/Minitel
+/usr/openwin/lib/app-defaults/MInitel-grey is now
+				      /usr/openwin/lib/app-defaults/Minitel-gry
+There is change in /usr/local/lib/minitel/fonts/.
+Minitel X11 class is now Minitel in place of MInitel
+
+		****				****
+
+	In the document 'communication type' correspond to the type of media
+used to establish communication between daemon servers and videotex servers. 
+Currently, only communications using modem V23 and/or X25 SunLink are
+implemented.
+
+	In the syntax description of sequences, [info] means that "info" is
+optional, <name> means that "name" is an element of syntax and may be composed
+of several others elements.
+
+		****				****
+
+	The daemon of minitel (miniteld) needs two configuration files to run.
+* The first one defined by macro AUTH_FILE_NAME (generally
+/usr/local/lib/minitel/minitel.auth) will contains avaible communications type
+peer servers, list of other hosts where running servers peer communication type,
+the authorization list peer services type and the list of services by
+communication type.
+
+* The second one referenced by macro DEVICE_FILE_NAME (generally
+/usr/local/lib/minitel/minitel.dev will describe acces to communication media.
+This file is currently only used by V23 interface.
+
+
+------------------------------*-*-*-*-*-*-*-*-*-------------------------------
+
+	You have to create the authorization file. This file contain several
+parts as describe below.
+	File of authorization (AUTH_FILE_NAME) containt lot of informations.
+It's structure is:
+--- Here is begin of file ---
+#
+# minitel.auth
+#
+
+# lists of other servers per media
+VXX_SEE_ALSO	list of hosts where running server with VXX communication type:
+		will be sent to clients
+X25_SEE_ALSO	list of hosts where running server with X25 communication type:
+		will be sent to clients
+
+# list of hosts supporting media
+VXX_AVAILABLE	list of hosts where running server with VXX communication type
+X25_AVAILABLE	list of hosts where running server with X25 communication type
+
+
+#
+# begin of VXX number authorizations
+#
+VXX_START_OF_AUTH
+
+description of authorizations (see below) for VXX communication
+
+VXX_END_OF_AUTH
+#
+# end of authorizations for VXX
+#
+
+#
+# begining of services for VXX
+#
+VXX_START_OF_SERVICE
+
+
+description of services offer to clients in VXX (see below)
+
+
+VXX_END_OF_SERVICE
+#
+#end of services for VXX
+#
+
+#
+# Begining of authorizations for X25 comm.
+#
+X25_START_OF_AUTH
+
+description of authorizations (see below) for X25 communication type
+
+X25_END_OF_AUTH
+#
+# End of authorizations for X25
+#
+
+#
+# Begining of services for X25
+#
+X25_START_OF_SERVICE
+
+description of services offer by server to clients with X25 communication (see
+
+#
+# End of X25 services
+#
+X25_END_OF_SERVICE
+#
+# end of file
+#
+--- End of authorization file ---
+
+* The list of hostnames gived after xxx_SEE_ALSO label will be sent to clients
+when they ask for services or communications of type xxx.
+
+* The list of hostnames gived after the xxx_AVAILABLE label is used by daemon to
+know if the type of service xxx is avaible on the local host. This lines permit
+to run dameons on several host with same configuration file.
+
+* Labels xxx_START_OF_AUTH and xxx_END_OF_AUTH delimit description of
+authorizations for communication type xxx
+
+* Labels xxx_START_OF_SERVICE and xxx_END_OF_SERVICE delimit description of
+services offered by daemon to clients for xxx communication type.
+
+To create this file you may use the example gived with this distribution
+'daemon/minitel.auth' and adapt it to your site. First you configure the
+xxx_AVAILABLE and xxx_SEE_ALSO lines. You can have empty field after this labels
+if no host daemon running with one of this communication types. If no other
+daemon running there will be nothing after xxx_SEE_ALSO labels.
+
+
+------------------------------*-*-*-*-*-*-*-*-*-------------------------------
+
+	Thereupon you create an authorization part, bracketed by
+xxx_START_OF_AUTH and xxx_END_OF_AUTH, xxx is communication type.
+This part contains the authorized numbers per user (and per netgroup if exist on
+system). Each communication type may have it's own syntax. Currently VXX and X25
+communication type have the same syntax. Their lines format is:
+
+	<SIGN><HOSTNAME>	<USERNAME>	<NUMBER_PATTERN>	<WHILE>
+or
+	# comment line
+
+where:
+	<SIGN> is `!' or `+' for deny or authorize respectively.
+	<HOSTNAME> could be:
+		<hostname>	a host name <hostname>. <hostname> could be a 
+				text host name or a IP address (XX.XX.XX.XX)
+		@@<netgroup>	a host netgroup <netgroup>.
+		default		any host
+	<USERNAME> could be:
+		<username>	a user name <username>.
+		@@<netgroup>	a user netgroup <netgroup>.
+		default		any user
+	<NUMBER_PATTERN> is a matching pattern for numbers with sed syntax.
+		(e.g. regular expression)
+		Note that in this pattern must appear all special characters 
+		used by the modem like the Pause or Wait tonality (W and "," for
+		Hayes modems), and any prefix that may appear.
+	<WHILE> is the maximum duration of communication in seconds; a negative
+		value will be considered as a deny authorization; a 0 (zero)
+		will be considered as an unlimited duration;
+
+a line begining with `#' is ignored and is used for comments.
+
+As the file contain also the list of services (see below), this part of file
+must be surrounding by the words: "xxx_START_OF_AUTH" and "xxx_END_OF_AUTH" as
+the first and only words of a line. xxx is the communication type of which
+authorization correspond with.  You must have one authorization part peer
+communication type.
+
+********************************************************************************
+*                                  CAUTION                                     *
+********************************************************************************
+ From this release the first line matching will be deceisive at opposite of
+ previous releases ( <= 1.2.0 ).
+
+------------------------------*-*-*-*-*-*-*-*-*-------------------------------
+
+	- In addition you can give acces to specific services for all users.
+	The daemon will submit this list to the user client program. The last
+one will ask one of list by referencing its position. The daemon will dial the
+number, wait to give acces code and when the communication with the service is
+establish it will connect the client program with the service. When
+communication with the service end it will hang up.
+	The description of the services is recorded in the authorization file
+referenced by the AUTH_FILE_NAME macro in minitel.tmpl. Description begins
+after the word "xxx_START_OF_SERVICE", as the first and only word of a line.
+Each communication type may have its own syntaxe
+
+* For VXX communication type describtion is:
+Each service is composed of a phone number, a service code and optionaly a
+password or an information field. The service entry has also a time limitation.
+Each line is composed of :
+
+	<NUMBER>	<WHILE>	<SERVICE_CODE>,[<PASSWORD>|<INFORMATION>]
+or
+	# comment line
+
+where:
+	<NUMBER> is the phone number to dial. List of known number as well as
+		sending a special code to ask a service code is hard coded in
+		miniteld.c. The number matche if it begins with a number in the
+		hard coded list. If it's not found in the list miniteld doesn't
+		code it.
+
+	<WHILE> is the maximum duration of communication in seconds; a negative
+		value will be considered as a deny authorization; a 0 (zero)
+		will be considered as a unlimited duration.
+
+	<SERVICE_CODE> is the code of service to compose when it is asked.
+	
+	<PASSWORD> is an optional password. The password will not be given to
+		the client when the list of services is transmited.
+
+	<INFORMATION> is an information to add at the end of code. The
+	    information should begin with a `*'.
+
+
+* For X25 communication type, service syntaxe is:
+	<NUMBER>      <A><B><C<>D> <WHILE> ,<SERVICE_CODE>,[<DATA>],[<PASSWORD>]
+or
+	# comment line
+
+	<A> is 1,2 or V for profile: PAD_1, PAD_2 or VIDEOTEX.
+	<B> is T,I or V for special keys translation: Transparent, ISO 2022 or VIDEOTEX_SPECIAL
+	<C> is 0 or 1 for ??? capacity (not used)
+	<D> is 0 or 1 for ??? capacity (not used)
+
+	<NUMBER> Is the X25 adresse in X121 format.
+
+	<WHILE> is the maximum duration of communication in seconds; a negative
+		value will be considered as a deny authorization; a 0 (zero)
+		will be considered as a unlimited duration.
+
+	<SERVICE_CODE> is the name of service that will be show to user. It's
+		not used for service acces.
+
+	<DATA> is optional data for data field in first packet to server X25.
+		This field is not show to users.
+
+	<PASSWORD> is optional data for password field in first packet to server
+		X25. This field is not show to users.
+
+------------------------------*-*-*-*-*-*-*-*-*-------------------------------
+
+	Subsequently create a device file referenced by the DEVICE_FILE_NAME
+macro in minitel.tmpl.  This file contains a list description of all availables
+device avaible to establish communications. Currently only V23 modem used it.
+Each communication type that need it have its part of file surronding by
+"xxx_START" and "xxx_STOP". 
+* For VXX communication type the file contains a list description of all avaible
+modem_lines and the initialisation of their corresponding modems. If more than
+one description is present in the file, the minitel daemon will take the first
+one and if it can't open this device_line it will look for next ones.
+Syntax of the file looks like uucp. The description of one modem line has the
+form :
+
+<DEVICE_NAME>	<TRANSLAT>	<COUPLES>
+		<COUPLES>
+		<EXTERN>;<REGION>;<INTER_REGION>;<INTERNATION>
+
+* First line describe the device line and initialization/dial
+* Second line describe the hang sequence
+* Last line describe the type of the line
+
+where:
+- <DEVICE_NAME> gives the tty device name of the modem (/dev/cua1 for example).
+- <TRANSLATE> has the form [=W][-P][!B] or "" for nothing
+	where W is the wait tonality char, P the pause char of the modem and
+	B the long break char.
+- <COUPLES> is one or more time <COUPLE>.
+<COUPLE> has the form:
+<WAIT_FOR> <THEN_SEND>
+The minitel daemon will wait for <WAIT_FOR> string from modem and then will send
+<THEN_SEND> to modem. <WAIT_FOR> and <THEN_SEND> take the same syntax as uucp
+in particular with special meaning of some terms. It also got some special
+instruction like wait DSR & CTS and to set DTR & RTS:
+^8	set DTR	(signal 108) 		}	mean only in good context that
+^7	wait DSR set (signal 107) 	}	is set/clear in "THEN_SEND" and
+^6	wait CTS set (signal 106 ) 	}	and wait in "WAIT_FOR"
+^5	set RTS (signal 105) 		}	Works only on systems that
+~8	clear DTR (signal 108)	 	}	support it. i.e. Sun SunOS 4.1
+~7	wait DSR clear (signal 107) 	}
+~6	wait CTS clear (signal 106) 	}
+~5	clear RTS (signal 105)	 	}
+
+\p	pause, about 0.3 sec.
+\d	delay, about 2 sec.
+\T	number to dial.			}	Same things. That is extern nbr.
+\D	number to dial.			}
+\E	wait echo (from modem) of each sended char before send next-one
+\e	don't wait echo. Send directly all char.
+\c	no carriage return at the end of text (must be at the end of WAIT_FOR or
+						THEN_SEND).
+\K	send break on line.
+\n	new_line.
+\r	carriage return.
+\\	for \
+\~	for ~
+\^	for ^
+\nnn	character with ascii code nnn in octal. n are digits.
+\x	for no interpretion of x (x is any character not already discussed).
+"xxxx"	use xxxx as it is (xxxx is whatever). useful for nothing ("") or blank.
+STTY=<CMDS>
+	where <CMDS> is one or more time <CMD> separate by commas
+	<CMD> is a stty argument like 'cread' or 'cs8' or '-istrip'. see stty(1)
+	<CMD> could be any of "Control Modes", "Input Modes", "Output Modes" or
+	"Local Modes" but "control-character c", "min i", "time i" ...
+	<CMD> could be also i75 or i1200 to specify only input speed as 75 or
+	1200. Used for 1200/75bauds or 75/1200bauds modems without speed 
+	translation.
+
+space	(space) as separator between WAIT_FOR and THEN_SEND and reverse.
+	
+newline	(new_line) as end of configuration line
+
+-<EXTERN> is the leading sequence ti dial to have extern line (for private
+        commutator) or nothing.
+-<REGION> is the region number or - (dash) if none. For example at Paris the
+	region number is 1, in 'province' there isn't then -.
+-<INTER_REGION> is the sequence to have inter region communication. This
+	sequence can have extra char for tonality wait or pause. For example
+	the inter region is 16 in France and the wait tonality char for a
+	hayes modem is W then the <INTER_REGION> will be 16W.
+-<INTERNATION> is the sequence to have an international communication. This
+	sequence can have extra char for tonality wait or pause. For example
+	the international is 19 in France and the wait tonality char for a
+	hayes modem is W then the <INTERNATION> will be 19W.
+
+For example in our case the minitel.dev in France at Paris for the hayes modem
+with the config memory call (AT%M1) is :
+
+VXX_START
+
+/dev/cua1	=W-,!!	""\c ~5~8\c ~7~6\c ^8^5STTY=1200\p\r\EAT%M1 OK \pATD\T CONNECT
+		""\c \p+++\d\r\EATH0\r~5~8 ~6~7\c
+		;1;16W;19W
+
+VXX_END
+
+- device is /dev/cua1
+- use W as wait tonality char and , (comma) as pause char, ! as break.
+
+To dial, sequence is:
+- wait for nothing with no carriage_return
+- clear RTS and DTR without carriage_return
+- wait DSR & CTS clear without carriage_return
+- set DTR & RTS, set in/out speed at 1200 bauds, wait 0.3s then send
+  '(carriage return)', pass in wait echo mode, send `AT%M1(carriage_return)'
+- wait `OK(carriage_return)'
+- wait .3s then `ATD', send number then and (carriage_return)
+- wait for `CONNECT(carriage_return)'
+at this point connection is establish.
+
+To hang sequence is:
+- wait for nothing with no carriage_return
+- wait 0,3 sec, send +++, wait about 2sec, send (carraige return), pass in wait
+  for echo mode, then send `ATH0(carraige return)', clear RTS and DTR
+- wait DSR & CTS clear without carriage_return
+at this point connection must be hang.
+
+There isn't extern leading number because we are directly on a extern line
+The regional number is 1
+The inter region number is 16 with wait tonality char.
+The international number is 19 with wait tonality char.
+
+------------------------------*-*-*-*-*-*-*-*-*-------------------------------
+
+	- To add in rc.local to lauch miniteld at boot time: 
+--- from here ---
+#
+# minitel
+#
+if [ -f MINITELD_INSTALL_BINDIR/minteld ]
+then MINITELD_INSTALL_BINDIR/minteld
+fi
+--- to here ---
+where MINITELD_INSTALL_BINDIR is the macro set in the minitel.tmpl
+
+	- Add in your services file (/etc/services or NIS) services.add.
+
+	- Now you can start it manually without reboot by running `miniteld'.
+
+------------------------------*-*-*-*-*-*-*-*-*-------------------------------
+
+Have a good hack
+
+
+--
+
+PS: If you have a problem or any sugestion email me.
+
+	S. Meunier		E-Mail: meunier@@inf.enst.fr
+				or    : minitel@@enst.fr
+

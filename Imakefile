@@ -1,0 +1,51 @@
+/* For OW xmkmf */
+/*
+#ifdef TOPDIR
+#undef TOPDIR
+#define	TOPDIR .
+#endif
+*/
+TOP = TOPDIR
+TOP = .
+/* */
+
+#include "minitel.tmpl"
+
+
+#define IHaveSubdirs
+#define PassCDebugFlags CDEBUGFLAGS='$(CDEBUGFLAGS)'
+
+ALLDIRS = include $(LIB_DIR) jpeg client fonts daemon
+SUBDIRS = include $(LIB_DIR) jpeg client fonts daemon
+
+all::
+
+World:
+	make Makefiles
+	make includes
+	make depend
+	make
+
+Makefiles:: NewDistrib
+
+NewDistrib:
+	touch include/configure
+	touch client/codes.c
+	touch client/minitel.aide
+	touch daemon/pavi.c
+	touch NewDistrib
+
+MakeDirectories(all,$(ALLDIRS))
+MakeSubdirs($(ALLDIRS))
+DependSubdirs($(SUBDIRS))
+
+distrib: Makefiles distclean
+	pwd|sed -e "s/^.*\/\([^/]*\)/\1/" >../.dirname
+	cd ..;tar cvf - `cat .dirname`|gzip > `cat .dirname`.tar.gz
+	${RM} ../.dirname
+
+distclean:: clean
+	 ${RM} NewDistrib Makefile.bak
+
+NamedTargetSubdirs(distclean,${SUBDIRS},cleaning distribution,,distclean)
+

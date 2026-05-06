@@ -1,0 +1,11 @@
+#! /usr/local/bin/bash
+
+
+PID=`ps -ax|grep miniteld|grep -v grep |head -1 |cut -c1-5`
+if [ -n "$PID" ]
+then
+    echo "Kill process $PID for miniteld"
+    kill -TERM $PID
+else
+    echo "No daemon miniteld"
+fi

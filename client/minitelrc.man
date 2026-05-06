@@ -1,0 +1,227 @@
+.TH MINITELRC 5 "22 October 1993"
+.SH NAME
+.LP
+minitelrc - user configuration file for the minitel\&.
+.SH SYNOPSIS
+.LP
+.B
+$(HOME)/\&.minitelrc
+.B
+.SH DESCRIPTION
+.LP
+.B
+minitelrc 
+contains user configurations for the 
+.I
+minitel(1) 
+application\&. It records the default settings of some states of the 
+.I
+minitel(1)\fR\&. This file can be edited/created with a text editor or with the 
+.I
+minitel(1)\fR\&.
+.LP
+To edit it with minitel, open the 
+"\fIPanneau\fR de 
+control"\fR" ( control panel ) from the 
+"\fIConfig\fR"\fR menu\&. There are several fields thats could be changed\&. You can also 
+"\fISauver\fR"\fR ( Save ) or 
+"\fICharger\fR"\fR ( load ) the config file\&.
+.LP
+To edit it with a text editor just load it, change it with paying attention to the syntax, and save it\&.
+.LP
+The file contains one field by line\&. Each line is composed of a 
+.B
+field name 
+and a 
+.B
+field value 
+\&. There is no order to respect for the fields\&. If 
+.I
+minitel(1)  
+doesn\&'t recognize a 
+.B
+field name 
+it just skips it and prints an error message\&. If a line is empty or begins with a "#" it is just ignored\&.
+.LP
+The syntax is : 
+.LP
+.B
+<NAME> <NUMERIC VALUE> 
+
+.LP
+or
+.LP
+.B
+<NAME> ,<STRING VALUE>
+.LP
+The "," is not an error but a part of the separator\&. All characters after the comma will be part of the 
+.B
+<STRING VALUE> 
+space, control and other character included\&. If a field is not present in the file it will take a default value\&.
+.SH FIELD NAME AND THEIR VALUES
+.LP
+.SS init_string
+.LP
+This 
+.B
+<NAME> 
+is followed by a 
+.B
+<STRING FIELD> 
+that will be interpreted at the start time and the reset time of the 
+.I
+minitel(1) 
+as an input flow\&. It can contain all types of characters, line feed excluded\&. (default empty)\&.
+.LP
+.SS idrom
+.LP
+It is followed by a 
+.B
+<STRING FIELD> 
+of 3 characters\&. This field is sent to the servers when these last ones ask for the type of Minitel\&. For syntax of this field see 
+.I
+minitel(1)\fR\&. (default Cv9)\&.
+.LP
+.SS idram1
+.LP
+This field must be followed by a 
+.B
+<STRING FIELD> 
+of 20 characters maximum\&. For more information see 
+.I
+minitel(1)\fR\&. (default empty)\&.
+.LP
+.SS idram2
+.LP
+This field must be followed by a 
+.B
+<STRING FIELD> 
+of 20 characters maximum\&. For more information see 
+.I
+minitel(1)\fR\&. (default empty)\&.
+.LP
+.SS server_name
+.LP
+This field must be followed by a 
+.B
+<STRING FIELD> 
+that's a list of words\&. These words are hosts names where \fIminiteld(1)\fR are running\&.
+It may be represented by their names or by IP numbers (XX\&.XX\&.XX\&.XX)\&.
+For more information see 
+.I
+minitel(1)\fR\&. (default from Xt resource serverName (Class ServerName) or if not defined value from compile time)
+.LP
+.SS user_level
+.LP
+This field must be followed by an integer 
+.B
+<NUMERIC FIELD> 
+between 0 and 4\&. It defines the type of message that would be shown by 
+.I
+minitel(1)\fR\&. (default 0)\&.
+.LP
+.SS clavier_etendu
+.LP
+This field must be followed by an integer 
+.B
+<NUMERIC FIELD> 
+between 0 and 1\&. It defines if the control character from the keyboard will be ignored (0) or accepted (1)\&. (default 0)\&.
+.LP
+.SS clavier_c0
+.LP
+This field must be followed by an integer 
+.B
+<NUMERIC FIELD> 
+between 0 and 1\&. It defines if the cursor keys will generate CSI codes (0) or C0 codes (1); (default 0)\&.
+.LP
+.SS minuscule
+.LP
+This field must be followed by an integer 
+.B
+<NUMERIC FIELD> 
+between 0 and 1\&. It defines if the default character from the keyboard will be uppercase (0) or lowercase (1)\&. (default 0)\&.
+.LP
+.SS masque
+.LP
+This field must be followed by an integer 
+.B
+<NUMERIC FIELD> 
+between 0 and 1\&. It defined if the masque attribut will be used (0) or ignored (1)\&. (default 0)\&.
+.LP
+.SS mode_rouleau
+.LP
+This field must be followed by an integer 
+.B
+<NUMERIC FIELD> 
+between 0 and 1\&. It defines that if the text cursor goes out of the minitel window, it will reappear at the opposite edge (0) or if the text scroll (1)\&. (default 0)\&.
+.LP
+.SS padX3
+.LP
+This field must be followed by an integer 
+.B
+<NUMERIC FIELD> 
+between 0 and 1\&. It defined if 
+.I
+minitel(1) 
+should deal with the Pad-X3 format (1) or not (0)\&. (default 0)\&.
+.LP
+.SS fast_scroll
+.LP
+This field must be followed by an integer 
+.B
+<NUMERIC FIELD> 
+between 0 and 1\&. It defines if 
+.I
+minitel(1) 
+will be in fast scroll (1) or not (0); see 
+.I
+minitel(1)  
+for more information\&. (default 0)\&.
+.LP
+.SS annexe
+.LP
+This field must be followed by an integer 
+.B
+<NUMERIC FIELD> 
+between 0 and 1\&. It defines if annex special keys of Minitel will be displayed (1) or not (0)\&. (default 0)\&.
+.SS smooth
+.LP
+This field must be followed by an integer 
+.B
+<NUMERIC FIELD> 
+between 0 and 1\&.
+If defined to \fB1\fR the minitel will smooth the display of
+chars to screen when using phone lines\&. (The network makes packets from
+collection of chars and animations are broken if the flag not set)\&.
+(default 1)\&.
+.SS log_popup
+.LP
+This field must be followed by an integer 
+.B
+<NUMERIC FIELD> 
+between 0 and 1\&.
+If defined to \fB1\fR the log window will be popped up every time a
+messages is printed inside\&.
+(default 0)\&.
+.SS replay_speed
+.LP
+This field must be followed by an integer 
+.B
+<NUMERIC FIELD> 
+between 0 and 9\&. It defines the replay speed\&. The greater this value is, the
+faster the replay is\&. A value of 7 should recreate the display speed of
+connection with a 1200/75 baud line (like Minitel 1/1B/2)\&.
+(default 7)\&.
+.SH FILES
+.LP
+~/\&.minitelrc: user config file
+.SH SEE ALSO
+.LP
+.I
+minitel(1), miniteld(1)\&.
+.SH COPYRIGHT
+.LP
+Copyright Sylvain Meunier 1992-1993\&. See Copyright file from source for a full statement of rights and permissions\&.
+.SH AUTHOR
+.LP
+Sylvain Meunier (ENST)\&. Email: meunier@inf\&.enst\&.fr

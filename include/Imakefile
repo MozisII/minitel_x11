@@ -1,0 +1,39 @@
+#include "../minitel.tmpl"
+
+
+SRCS	=
+OBJS	=
+INCS	=
+
+all: config.h
+
+includes:: config.h Makefile.cp
+
+Makefile.cp: Makefile.cp.in config.status
+	$(RM) -f Makefile.cp
+	$(SHELL) config.status
+
+config.h: config.h.in config.status
+	$(RM) config.h
+	$(SHELL) config.status
+
+config.h.in: configure.in
+	autoheader
+
+config.status: configure Imakefile ../minitel.tmpl
+	$(SHELL) -c "CC=\"$(CC)\";DEFS=\"$(CFLAGS)\";LIBS=\"$(LIBS)\";export CC DEFS LIBS;$(SHELL) ./configure --no-create"
+
+configure: configure.in
+	autoconf
+
+clean::
+	$(RM) config.h Makefile.cp config.status
+	touch Makefile.cp Makefile.cp.in
+
+clobber: clean
+	$(RM) -f configure config.h.in config.status
+
+DependTarget()
+
+distclean:: clean
+	${RM} Makefile Makefile.bak

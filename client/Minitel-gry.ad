@@ -1,0 +1,44 @@
+! The App-defaults for Minitel to have greyscale on color display
+
+#include "Minitel"
+
+Minitel*blue:		#666666
+Minitel*red:		#7f7f7f
+Minitel*magenta:	#999999
+Minitel*green:		#b3b3b3
+Minitel*cyan:		#cccccc
+Minitel*yellow:		#e6e6e6
+
+
+Minitel*Foreground:			black
+Minitel*Background:			white
+Minitel*clear_end_of_file*foreground:	black
+Minitel*rec*foreground:			white
+Minitel*annexe*left_button*background:	white
+Minitel*annexe*aide_button.foreground:	black
+Minitel*annexe*aide_button.background:	white
+Minitel*annexe*up_button*background:	white
+Minitel*annexe*envoi_button*background:	white
+Minitel*annexe*return_button*background:	white
+Minitel*annexe*down_button*background:	white
+Minitel*annexe*connexionFin_button*background:	white
+Minitel*annexe*connexionFin_button*foreground:	black
+Minitel*annexe*right_button*background:	white
+Minitel*annexe*Command*Foreground:	black
+Minitel*annexe*Command*Background:	white
+Minitel*MenuButton.Background:		white
+Minitel*SimpleMenu.Background:		white
+Minitel*Toggle.Background:		white
+Minitel*Repeater.Background:		white
+Minitel*aide_button.background:		white
+Minitel*aide_button.foreground:		black
+Minitel*ecran_minitel.background:	white
+Minitel*menu_commandes*quitte*foreground:	black
+Minitel*menu_commandes*numerote*foreground:	black
+Minitel*Command.Background:		white
+Minitel*menu_clavier*SmeBSB*foreground:	black
+Minitel*menu_clavier*envoi*foreground:	black
+Minitel*menu_clavier*connexFin*foreground:	black
+Minitel*menu_telephone*racroche*foreground:	black
+Minitel*menu_telephone*numerManuel*foreground:	black
+

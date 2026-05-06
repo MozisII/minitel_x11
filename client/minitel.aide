@@ -1,0 +1,816 @@
+
+         *******************************
+         *                             *
+         *   Aide Minitel 1.5.1. Bêta  *
+         *                             *
+         *******************************
+
+
+
+        * 0 * PRESENTATION GENERALE
+        ===========================
+
+        Minitel  est  un  émulateur  de  terminaux
+MINITEL sous l'environnement X11 Window. Il  émule
+les  Minitels de type 1 / 1B / 2 et Photo avec les
+modes vidéotex et téléinformatique ainsi  que  les
+caractères  téléchargeables (DRCS).  Il fonctionne
+avec le modèle client/serveur. Les  serveurs  sont
+chargés   d'établir  les  communications  avec  le
+réseau vidéotex. Ils vérifient aussi  les  numéros
+demandés  et  permettent l'accès automatique à des
+serveurs   sélectionnés   par    l'administrateur.
+L'accès  aux  serveurs  vidéotex peut se faire par
+différents moyens de communication dont le princi­
+pal  est  la  liaison  par  modem V23 via la ligne
+téléphonique (Modem des Minitels).
+
+        Le   client   peut   utiliser   différents
+serveurs  de  communications  pour  atteindre  les
+serveurs vidéotex, le choix se faisant en fonction
+du  type  de communication désiré et des autorisa­
+tions de numérotation.  Le  client  peut  se  voir
+offrir  l'accès automatique à un certain nombre de
+services par chacun  des  serveurs  de  communica­
+tions.
+
+        Le  client se présente sous la forme d'une
+fenêtre divisée en 3 ou 4 parties selon  le  choix
+de l'utilisateur. Les parties sont, de haut en bas
+:
+
+        =1= la barre de menu
+        =2= une ligne de statut
+        =3= l'écran du Minitel
+        =4= l'annexe des touches spéciales du Minitel
+
+Autour de cette fenêtre  principale  existent  des
+fenêtres de saisie ou d'information :
+        =5= saisie de numéro téléphonique
+        =6= saisie d'un numéro X25
+        =7= sélection d'un service
+        =8= fenêtre d'information ou d'erreur
+        =9= fenêtre de confirmation (écrasement, ...)
+        =10=    fenêtre d'identification
+        =11=    lecteur / enregistreur
+        =12=    panneau de configuration et de statut
+        =13=    fenêtre de traces
+        =14=    saisie d'un nom de fichier
+        =15=    saisies diverses
+
+
+
+        * 1 * LA BARRE DE MENU
+        ======================
+
+        La  barre  de  menu  permet  d'accéder aux
+principales fonctionnalités de Minitel.  Elle  est
+composée de 5 boutons d'appel de menu (<Fichiers>,
+<Pages>, <Fonctions>, <Téléphone>, <Config>), d'un
+chronomètre et d'un bouton d'<Aide>.
+
+
+        1.1 Fichiers
+        ------------
+
+        Le menu <Fichiers> contient : l'appel à un
+<lecteur / enregistreur> qui permet  d'enregistrer
+des  séquences vidéotex pendant une connexion puis
+de les rejouer ; un message à propos de ce Minitel
+et la commande pour Quitter.
+
+
+        1.2 Pages
+        ---------
+
+        <Pages>  permet  de  lire et de sauver des
+pages écran. Ces pages  se  comportent  comme  des
+photographies      (à     la     différence     du
+Lecteur/Enregistreur  qui  se  comporte  comme  un
+film). Ce menu permet aussi de faire des copies de
+l'écran   (généralement   vers   une    imprimante
+PostScript)  ou de de ne copier que le texte.  Ces
+deux dernières commandes exécutent  les  commandes
+contenues dans les ressources "*commandeImpression
+:" et "*commandeCopieTexte :"  respectivement.  La
+première         contient        par        défaut
+"/usr/local/pbm/xwdtopnm           %s            |
+/usr/local/pbm/ppmtopgm  |  /usr/local/pbm/pnmflip
+-r90 | /usr/local/pbm/pnmtops  |  lpr  -h"  et  la
+deuxième "/usr/ucb/lpr -h %s". Le %s représente le
+nom du fichier qui est fournis à ces commandes. Le
+fichier  est  au  format xwd pour la première com­
+mande et ASCII pour la seconde.
+
+
+        1.3 Fonctions
+        -------------
+
+        <Fonctions> est l'équivalent de la  touche
+Fctn  du  Minitel (ex. Fctn C + E pour basculer en
+mode  clavier  étendu/vidéotex).  Les  différentes
+actions   sont  regroupées  par  thèmes  (clavier,
+écran, modem, terminal). Les éléments grisés  sont
+inaccessibles.  Certaines des actions fonctionnent
+par basculement marche/arrêt (actions du  clavier,
+Masquage)  et  d'autres  par  mise en marche (Mode
+rouleau/page, mode Vidéotex, etc....).
+
+
+        1.4 Téléphone
+        -------------
+
+        Ce menu  permet  d'accéder  aux  commandes
+ayant trait au téléphone.  Certaines des fonctions
+ne  sont  présentes   que   si   elles   ont   été
+sélectionnées  à  la compilation (ex. Numérotation
+téléphonique, Numérotation X25).
+<Numérotation téléphonique>  permet  d'appeler  un
+serveur  vidéotex par liaison téléphonique.  C'est
+le cas le plus  courant.  Une  petite  fenêtre  de
+saisie demande alors le numéro cf. =5=.
+<Numérotation  X25>  permet  d'appeler  un serveur
+vidéotex par une  liaison  X25.   Une  fenêtre  de
+saisie  de l'adresse X25 et du format de la commu­
+nication est alors présentée cf. =6=.
+<Raccrocher> permet d'effectuer la coupure avec le
+serveur  vidéotex.   C'est une coupure physique, à
+la différence de la touche Connexion/Fin  qui  est
+une coupure logique.
+
+
+      Lorsque  l'on  demande une communication par
+ce moyen, les numéros ou adresses  sont  soumis  à
+l'autorisation des serveurs de communications. Les
+listes des numéros autorisés sont individuelles ou
+communes à chaque serveur ; elles sont établie par
+personne/groupe de personnes et par machine/groupe
+de   machines.   Ces   listes   sont   gérées  par
+l'administrateur. Lorsqu'un numéro est refusé,  il
+est  tout  de  même  soumis aux autres serveurs de
+communications (s'il y en a)  car  ce  refus  peut
+provenir  d'une  impossibilité  intrinseque  à  la
+ligne (ligne intérieure par exemple).
+
+
+        <Appeler  un  service>  permet   d'accéder
+automatiquement  à  un  certain nombre de services
+installés par l'administrateur. En  faisant  cette
+commande,  Minitel va demander à tous les serveurs
+de  communications  qu'il  connaît  les   services
+qu'ils  peuvent offrir. Cette liste de service est
+alors présentée par un système de menus déroulants
+ordonnés par serveur et par moyen de communication
+cf. =7=.
+
+
+        <Visualiser téléchargement> et  <Numéroter
+téléchargement>   utilisent  les  possibilités  de
+l'annuaire  électronique.  En  effet  ce   dernier
+envoie les informations selon un format précis qui
+est reconnu  par  le  Minitel.  Il  reconnaît  les
+différentes  parties qui lui sont fournies (Index,
+nom, adresse, numéro téléphonique) et effectue  un
+mini-répertoire  des  derniers  numéros reçus.  Il
+est alors  possible  de  demander  au  Minitel  de
+<Numéroter> un des numéros téléchargés.
+
+
+        Lors d'une tentative d'établissement d'une
+communication, un serveur  peut  signaler  que  la
+ligne  est  déjà  prise. Dans ce cas votre demande
+est mise dans une file d'attente et votre position
+vous  est signalée. Dès qu'une personne termine sa
+communication ou  qu'une  personne  décide  de  se
+retirer  de la file d'attente votre nouvelle posi­
+tion dans la file  est  indiquée.  Dès  que  c'est
+votre   tour  la  communication  s'établit.  Si  à
+l'établissement de la communication la fenêtre  du
+Minitel  était  iconifiée  elle  s'ouvre en pleine
+page ; si elle était recouverte elle passe en pre­
+mier  plan  sur l'écran.  Pour annuler une demande
+de communication il suffit de <Raccrocher>. Il est
+à  noter  que généralement la durée des communica­
+tions est  limitée  pour  éviter  qu'une  personne
+indélicate   ne  "bloque"  une  ligne.  Pour  plus
+d'informations sur les accès aux serveurs de  com­
+munication se reporter au =2=.
+
+
+        1.5 Config
+        ----------
+
+        <Config>  permet  de  configurer certaines
+propriétées propres à  l'émulateur.   <Panneau  de
+contrôle>  affiche comme son nom l'indique le pan­
+neau de contrôle du Minitel cf.  =12=.  <Scrolling
+rapide>  permet  d'autoriser  ou d'arrêter le mode
+défilement rapide de l'écran.  En  mode  scrolling
+rapide  les  défilements  (lors  des animations en
+particulier) sont beaucoup plus  rapides  mais  si
+l'écran du Minitel est partiellement recouvert des
+traînées  noir  peuvent   apparaître.   Une   fois
+désactivé,  les  défilements  sont plus lents mais
+l'écran reste impeccable dans tous les cas.
+
+
+        <Dithering>, <Niveaux de gris>,  <Couleur>
+et   <Noir   et   blanc>   permettent  de  changer
+l'apparence et le rendu des couleurs à l'écran. Le
+mode  <Dithering> est un mode qui permet de rendre
+un effet de gris avec un écran noir et  blanc  par
+alternance de points noirs et blancs ; Ce mode est
+automatiquement activé avec un  écran  monochrome,
+il  est  également  utile  avec  un  écran couleur
+lorsque  toutes  les  couleurs   de   la   palette
+graphique  sont  utilisées (pour une image de fond
+par exemple).  Le mode <Niveaux de  gris>  affiche
+les  couleurs par différents niveaux de gris comme
+les Minitels "noir et blanc" standard. De nombreux
+serveurs vidéotex utilisent ce mode pour faire des
+dégradés ou des effets d'ombrage. Le mode couleur,
+comme  son  nom  l'indique,  permet  un  affichage
+couleur.    Les    <Couleurs>    utilisées    sont
+redéfinissables  grâce  aux ressources white, red,
+green, yellow, blue, magenta, cyan et black. Elles
+sont aussi redéfinissables par les options de même
+noms précédées d'un "-" (moins). Le mode <Noir  et
+blanc> ignore les couleurs ; son seul avantage est
+sa rapidité.
+
+
+        1.6 Le chronomètre
+        ------------------
+
+        Le chronomètre  affiche  la  durée  de  la
+dernière  communication  ou de la communication en
+cours. Il est remis à zéro à chaque nouvelle  con­
+nexion.  Il est déclenché dès la prise de ligne et
+s'arrête à la déconnexion. Le  temps  est  exprimé
+dans le format minutes:secondes.
+
+
+        1.7 Aide
+        --------
+
+        Aide  appelle  cette  fenêtre d'aide et la
+positionne sur le sujet "La barre de menu".
+
+
+
+        * 2 * LA LIGNE DE STATUT
+        ========================
+
+        Cette ligne de statut indique  différentes
+informations de statut.  Elle est particulièrement
+utilisée lors de l'accès aux  différents  serveurs
+de  communication.  Elle affiche le nom du serveur
+de communication que Minitel est en train de join­
+dre, s'il y a un échec, etc....
+
+
+        Lorsque  le  Minitel se trouve bloqué dans
+une file d'attente et que  plusieurs  serveurs  de
+communication  sont  disponibles on peut "essayer"
+les autres serveurs en faisant <Annuler>  avec  le
+bouton  se  trouvant  sur  cette ligne. Le Minitel
+abandonne alors l'attente sur  ce  serveur  et  va
+tester  les  autres  serveurs. Rien ne garantit le
+succès  d'avoir  la  communication  sur  un  autre
+serveur.  Les  autres  serveurs peuvent être inca­
+pables d'établir le type de communication  désiré,
+refuser le numéro ou être eux aussi occupés.
+
+
+
+        * 3 * L'ECRAN DU MINITEL
+        ========================
+
+        L'écran  du  Minitel affiche tout ce qu'il
+reçoit. Il représente l'écran physique d'un  Mini­
+tel 1B ou 2. Il peut contenir du texte, des signes
+semi-graphiques, des dessins. La première ligne de
+cet  écran  a  un  rôle  particulier, elle sert de
+ligne de service et est utilisée  par  les  Points
+d'Accès Vidéotex (pour afficher le coût des commu­
+nications par exemple) et par  certains  serveurs.
+Elle  contient aussi à sa droite entre 1 et 2 let­
+tres en noir sur blanc et  éventuellement  cligno­
+tantes. Lorsque l'on lance Minitel, un F apparaît,
+il signifie que le Minitel est  déconnecté.  Un  T
+clignotant   signifie   que   le   Minitel  essaye
+d'accéder à un serveur de communication. Un T fixe
+indique  une liaison avec un serveur de communica­
+tion. Un C clignotant indique une communication en
+cours  d'établissement. Un C fixe indique une con­
+nexion avec un serveur vidéotex.  Un W  clignotant
+indique  l'attente dans une file d'attente. A coté
+de ces lettres un R fixe apparaît lorsque le Mini­
+tel est en train d'imprimer.
+
+        Lorsqu'une  communication est établie avec
+un serveur vidéotex  on  peut  dialoguer  avec  ce
+dernier.  Pour cela on dispose du clavier et/ou de
+la souris.  Les lettres frappées au  clavier  sont
+envoyées   au  serveur.  On  utilise  les  touches
+spéciales du clavier (PgUp, etc.)  pour  remplacer
+les  touches  spéciales du Minitel (tel que ENVOI,
+SUITE, ...).
+La correspondance est par défaut :
+        ENVOI       Return ou Enter
+        CORRECTION  Delete
+        ANNULATION  BackSpace
+        RETOUR      PageUp
+        SUITE       PageDown
+        GUIDE       End
+        SOMMAIRE    Home
+        REPETITION  Insert
+        DECONNEXION/FIN n'a pas d'equivalent  pour
+éviter les erreurs.
+Ces même touches utilisées avec la touche Contrôle
+envoient le code de  la  touche  précédé  par  une
+étoile  ("*").           On  peut aussi travailler
+avec la souris.  En  appuyant  sur  le  bouton  de
+droite  (et du milieu pour les souris à 3 touches)
+avec le curseur dans la fenêtre écran, un menu des
+touches  avec leurs équivalents est affiché.  Tou­
+jours plus fort :-), en cliquant avec le bouton de
+gauche   sur  le  nom  d'une  touche  affiché  sur
+l'écran, le Minitel envoie le code  de  la  touche
+désignée.   Il  reconnaît  aussi un certain nombre
+d'abréviations  (ex  :  Sommai.).   Avec  le  même
+principe si le mot sélectionné ne correspond pas à
+un code d'une touche, le mot (ou le  caractère  si
+il  est  isolé) est envoyé.  Un double-clic envoie
+le mot plus le code de la touche  ENVOI.  Ceci  se
+révèle  très  pratique dans les menus des serveurs
+vidéotex.
+
+        Pour générer les caractères  accentués  on
+dispose  de  deux  solutions.  Soit on utilise les
+touches de fonctions F1, F2, ...; soit  la  touche
+Compose  puis  2  touches  : l'accent et la lettre
+dans n'importe quel ordre.  Les accents sont < ' `
+^ : , 5 >; le <:> correspond au tréma et le <5> ou
+la <,> à la cédille. Les lettres  accentuées  sont
+e,i,o,u,a,y,c.  Si  la  combinaison  de  touche ne
+donne pas une lettre accentuée valable,  les  deux
+signes  correspondants sont envoyés. Les fractions
+et autres signes spéciaux ne sont  pas  générables
+par défaut.  Ils peuvent néanmoins être affectés à
+des  touches  (ou  combinaisons  de  touches)   du
+clavier. Certains claviers ont déjà les caractères
+accentués d'origine.
+
+        Enfin cet écran supporte le  Copier/Coller
+des   xterm   (et   Athena)  et  en  partie  celui
+d'OpenWindows. L'utilisation est la  même  qu'avec
+une  fenêtre  xterm  avec la touche Shift en plus.
+Pour marquer le début faire Shift et  cliquer  sur
+le début avec le bouton de gauche, puis étendre la
+sélection tout en maintenant le Shift et le bouton
+appuyés  et  en  bougeant  la souris.  Une fois la
+sélection faite, relâcher le bouton et  le  Shift.
+Pour  étendre  à nouveau la sélection, faire Shift
+et cliquer sur le  bouton  de  droite,  étendre  à
+volonté.  Pour  insérer  un texte sélectionné d'un
+Minitel (ou d'un  xterm)  dans  le  Minitel  faire
+Shift  et le bouton du milieu. Pour OpenWindows on
+utilise les touches Copy  une  fois  la  sélection
+faite  et Paste pour insérer. L'insertion se mani­
+feste  comme  une  frappe  au  clavier  du   texte
+sélectionné.
+
+
+
+        * 4 * L'ANNEXE
+        ==============
+
+        Cette  annexe  contient une représentation
+des touches spéciales d'un Minitel. Il  suffit  de
+cliquer  dessus  pour  les  utiliser. Cette annexe
+peut être escamotée par <Boutons annexe>  dans  le
+menu  Config  ou par le bouton du même non dans le
+Panneau de contrôle. Dans le futur on pourra aussi
+rajouter ses propres touches.
+
+
+
+        * 5 * Saisie d'un numéro téléphonique
+        =====================================
+
+    (*ATTENTION*, faire Annuler pour utiliser l'ascenseur de l'aide)
+
+        La   composition   d'un  numéro  répond  à
+quelques règles. Premièrement le Minitel considère
+toujours par défaut le numéro comme étant une com­
+munication urbaine. Si la ligne  téléphonique  est
+interne  il ajoute ce qui est nécessaire.  Si l'on
+précise le préfixe, le  Minitel  va  décider  s'il
+faut  ajouter  le  code interurbain (le 16 pour la
+France) et le préfixe.  Un numéro parisien  ou  de
+la  région  parisienne  s'écrit "(1) 47 12 34 56".
+Un numéro en province s'écrit "() 47  12  34  56",
+c'est  à dire avec un préfixe vide.  On peut aussi
+faire "(-) 47 12 34 56", ce  qui  est  équivalent.
+Les espaces dans les numéros sont optionnels.
+
+        A ces numéros peuvent s'ajouter un certain
+nombre de signes reconnus par le Minitel. La liste
+est "-+,!CAFVX*#". L'étoile et le dièse correspon­
+dent aux  signes  sur  les  cadrans  téléphoniques
+numériques  et  ne  sont pas reconnus par tous les
+moyens de communication  téléphonique.  Un  numéro
+qui  commence  par "-" est un numéro interne (val­
+able  seulement  pour  les  centraux  privés).  Un
+numéro  qui  commence  par  un  "+"  est un numéro
+international ; le Minitel va ajouter automatique­
+ment le préfixe nécessaire (le 19 pour la France).
+Un "-" au milieu  d'un  numéro  correspond  à  une
+pause   de  300  milli-secondes  environ.  Un  ","
+indique  au   Minitel   d'attendre   la   tonalité
+d'invitation à numéroter. Un "!"  indique au Mini­
+tel de faire l'équivalent de  la  touche  spéciale
+des  cadrans  téléphoniques  à  touches (R, ../..,
+etc....).
+
+        Les lettres CAFVX sont  ignorées  et  sont
+présentes  pour  compatibilité  avec le format des
+numéros Minitel. Elles servent à demander au Mini­
+tel  de  tenter l'établissement d'une connexion en
+mode    Courant,    téléinformatique    Américain,
+téléinformatique Français, Vidéotex ou pad X.3.
+
+
+
+        * 6 * Saisie d'un Numéro X25
+        ============================
+
+    (*ATTENTION*, faire Annuler pour utiliser l'ascenseur de l'aide)
+
+        <Appel X25> permet de d'appeler un serveur
+vidéotex directement par une liaison X25. Le Mini­
+tel  émulera  de  son  coté un PAVI (Point d'Accès
+VIdéotex) pour que le serveur vidéotex ne soit pas
+géné. Les différents champs sont, dans l'odre :
+        -<Adresse X25> qui doit contenir l'adresse
+X25 du serveur au format X121.
+        -<Données   supl.>   qui   peut   contenir
+d'éventuelle   données  supplémentaires.   Lorsque
+pour certains serveur on donne le code suivi d'une
+étoile  puis d'un autre code (CODE*supplement), le
+second   code    correspond    à    ces    données
+supplémentaires.
+        -<Mot  de  Passe>  peut contenir un mot de
+passe qui n'est pas  affiché  à  l'écran.  Il  est
+équivalent  au mot de passe éventuel qui est saisi
+après avoir fait Suite dans une demande de code au
+36xx.
+        -Après  se  trouve  un  bouton  avec trois
+valeurs possibles. Ces valeurs sont à  choisir  en
+fonction  du  serveur désiré (se renseigner auprès
+du gestionnaire du serveur vidéotex).  Le  premier
+mode est rarement utilisé. Le deuxième est utilisé
+pour les connexions sur des serveurs informatiques
+ou par les serveurs vidéotex très interactifs (jeu
+d'action,...). Le dernier mode est utilisé par les
+serveurs vidéotex courants.
+        -Enfin un autres bouton avec trois valeurs
+possibles détermine  le  transcodage  des  touches
+spéciales et du curseur. Sans transcode correspond
+à un envoi direct du code ; ce  mode  est  utilisé
+par  les  serveurs  informatiques.  Le second mode
+effectue un  transcodage  en  mode  ISO  2022.  Le
+dernier  mode  est  très  utilisé par les serveurs
+vidéotex.
+        -Les deux derniers  boutons  ne  sont  pas
+exploités pour le moment.
+
+
+
+        * 7 * Sélection d'un service
+        ============================
+
+        Sur  demande  de  la liste des services le
+Minitel va demander à tous les serveurs qu'il con­
+nait  la  liste  des  services  qu'ils offrent. Il
+ouvre alors une fenêtre qui se remplit au fur et à
+mesure que les serveurs répondent.
+
+        La  fenêtre  de sélection de services vous
+permet d'accéder directement à un  certain  nombre
+de  serveurs  vidéotex.  Cette liste est gérée par
+l'administrateur du système.
+
+        Cette fenêtre contient la liste des  types
+de  communication  offert  par  les serveurs ; par
+exemple :
+        V23 @ arthemis
+        X25 @ arthemis
+        V23 @ gordon
+        En  cliquant  sur  l'un  des  boutons   on
+obtient  la liste des services disponibles pour le
+type de communication choisi. exmple :
+        V23 @ arthemis
+        ------------
+        11  Annuaire electronique
+        3614    ENST
+        3615    SNCF
+        3615    AIR INTER
+        3615    AIR FRANCE
+        Une fois la selection faite, le Minitel va
+demander  au  serveur  de  composer le numéro pour
+vous  et  éventuellement  le   code   du   service
+vidéotex.  Lorsque la consultation est terminée le
+Minitel raccroche automatiquement.
+
+
+
+        * 8 * Information ou erreur
+        ===========================
+
+    (*ATTENTION*, faire OK pour utiliser l'ascenseur de l'aide)
+
+        Cette fenêtre vous informe  des  problèmes
+se  produisant lors de l'utilisation du Minitel ou
+des changements d'états. Pour pouvoir continuer  a
+travailler  il  faut  absolument  acquitter  cette
+fenêtre avec le bouton OK (raison pour laquelle il
+faut  faire OK pour utiliser l'ascenseur). Le nom­
+bre de messages d'informations  dépend  du  niveau
+utilisateur   configurable   dans  le  panneau  de
+contrôle (cf. =12=) : plus le niveau est  haut  et
+moins il y a d'informations courantes.
+
+
+
+        * 9 * Confirmation
+        ==================
+
+    (*ATTENTION*, faire OK/Annuler pour utiliser l'ascenseur de l'aide)
+
+        Cette  fenêtre s'ouvre lorsque des actions
+peuvent  être  critiques  ex.    écrasement   d'un
+fichier,  effacement de données. Le bouton Annuler
+permet de d'annuler  l'action  entreprise.  Si  la
+réponse   est  OK  le  Minitel  continue  l'action
+désirée.
+
+
+
+        * 10 * Identification
+        =====================
+
+    (*ATTENTION*, faire Annuler pour utiliser l'ascenseur de l'aide)
+
+        Lorsque le client Minitel n'est  pas  com­
+pilé  avec la bonne clef (pas la même que celle du
+serveur de communication), le serveur demande á ce
+que  l'utilisateur  du  Minitel  s'identifie. Pour
+s'identifier, il faut taper son login et  son  mot
+de  passe  (de  don  compte sur serveur), les deux
+champs étant séparés par un espace (ex. :  meunier
+mot_de_pass).  Rien  de  ce  qui  est tapé ne sera
+marqué à l'écran, seul le curseur bouge. Une  fois
+les informations saisies, faire OK.
+
+
+
+        * 11 * Lecteur/Enregistreur
+        ===========================
+
+        Le        lecteur/enregisteur       permet
+d'enregistrer tout ou partie  d'une  communication
+avec  un  serveur vidéotex puis de la rejouer à la
+vitesse désirée une  fois  la  communication  ter­
+minée.
+
+        Son  utilisation  est proche de celle d'un
+magnetoscope. On a en première ligne  les  boutons
+pour   Lire/Créer/Fermer   un  enregistrement  sur
+fichier et le bouton pour quitter  l'enregistreur.
+En  seconde  ligne  se trouvent à gauche le nom du
+fichier  courant   et   à   droite   le   compteur
+d'enregistrement  (  ou  ------ si il n'y a pas de
+fichier courant). En  troisième  ligne  un  bouton
+permet un arrêt automatique à chaque nouvelle page
+(si le code a  bien  été  envoyé  par  le  serveur
+vidéotex).  Vient  alors un curseur qui représente
+la position  courante  dans  le  fichier.  Ensuite
+viennent les différents boutons de commande. Enfin
+en dernière ligne se trouve un bouton pour effacer
+le  reste  de  l'enregistrement et un curseur pour
+régler la vitesse de défilement.
+
+        <Lire/Créer/Fermer       un       fichier>
+s'expliquent  d'eux même. Pour pouvoir enregistrer
+il faut soit avoir un fichier  ouvert  en  lecture
+(le Minitel demande alors confirmation pour écrire
+sur le fichier  ouvert),  soit  créer  un  nouveau
+fichier.  Le  nom  du fichier est alors indiqué en
+dessous.
+
+        <Pause à la  page>  permet  de  mettre  le
+lecteur  sur  la  position  Stop dès qu'un code de
+nouvelle page envoyé par le  serveur  est  détecté
+dans l'enregistrement.
+
+        Le     curseur     de     position    dans
+l'enregistrement suit l'évolution de la lecture ou
+de l'enregistrement (comme le compteur). Lorsqu'il
+n'y a pas de fichier courant toute  la  bande  est
+grisée. On peut deplacer le curseur avec le bouton
+du milieu de la souris.
+
+        Les boutons de contrôle de  l'enregistreur
+sont  dans  l'ordre  :  retour  au  début,  retour
+rapide,  lecture,  enregistrement,  stop,   avance
+rapide, aller en fin et pas à pas.
+
+        <Effacer   la   fin   du  fichier>  permet
+d'effacer tout ce qu'il  y  a  entre  la  position
+courante et la fin du fichier.
+
+        Enfin  le  curseur  de  vitesse  permet de
+contrôler la vitesse à  laquelle  l'enregistrement
+est  relu. Ce curseur est en relation directe avec
+la vitesse de lecture indiquée dans la Panneau  de
+contrôle  cf =12=. Lorsque le curseur est à gauche
+(vitesse 0) la vitesse  de  lecture  est  minimum.
+Plus  le  curseur  est à droite et plus la vitesse
+est rapide. Une vitesse de 6 ou 7 est proche de la
+vitesse    de    transmission   sur   les   lignes
+téléphoniques. Quand le curseur est complètement à
+droite (vitesse 9) la vitesse est maximum.
+
+
+
+        * 12 * Panneau de configuration
+        ===============================
+
+        Le  panneau  de  configuration  permet  de
+contrôler l'état général du Minitel ainsi que  les
+valeurs  de  lancement. Les trois premiers boutons
+du haut permettent de Lire et de Sauver la config­
+uration  au  lancement  du  Minitel. Ils lisent et
+écrivent toute la configuration  présente  sur  le
+panneau  dans  un  fichier  nommé HOME/.minitelrc,
+HOME étant votre répertoire home.
+
+        Les six boutons  suivants  controlent  des
+paramètres  du  Minitel qui sont aussi modifiables
+par  le  menu  Fonctions  et  par   les   serveurs
+vidéotex.   <Clavier   étendu>   permet   ou   non
+d'utiliser les caractères de contrôle au  clavier.
+<Clavier  CSI/C0>  contrôle le type d'informations
+envoyées au serveur vidéotex par  les  touches  de
+curseur.  <Majuscules/Minuscules>  sélectionne les
+lettres majuscules ou minuscules par défaut si les
+touche  Shift  et  Caps  Lock ne sont pas actives.
+<Masquage/Démasquage> permet de  faire  apparaître
+ou  non  certains  caractères  cachés sur l'écran.
+<Mode page/rouleau>  définit  le  comportement  de
+l'écran  lorsque  le  curseur arrive en bordure de
+l'écran. Enfin <Compatibilité PAD-X3> détermine si
+le Minitel doit traduire les données pour une con­
+nexion directe sur un PAD compatible X3.
+
+        <Scrolling  rapide>  permet   d'avoir   un
+défilement  plus  rapide  que  le mode normal mais
+l'écran du Minitel ne doit pas être recouvert  par
+une  autre fenêtre sous peine d'avoir des traînées
+noires sur l'écran.
+
+        <Bouttons annexes>  permet  d'afficher  ou
+non  la  partie inférieure du Minitel qui contient
+les touches spéciales du Minitel.
+
+        <Affichage fluidifié> permet de lisser  la
+paquetisation  générée  par  le  réseau, ainsi les
+animations sont mieux reproduites  et  l'affichage
+est plus agréable.
+
+        <Popup   de  la  fenêtre  de  Log>  permet
+d'afficher ou de cacher la fenêtre  de  trace  cf.
+=13=.  Lorsque  cette option est séléctionnée, dès
+qu'un message est  écrit  dans  cette  fenêtre  de
+trace, elle s'ouvre automatiquement.
+
+        <Vitesse   de  lecture>  est  en  relation
+directe   avec   le   curseur   de   vitesse    du
+Lecteur/Enregistreur  cf.=11=  pour  les  explica­
+tions.
+
+        <Id Rom> est un code de deux lettres  (A-P
+pour  la première et de a-z pour la seconde) et un
+signe (ascii de 0-< pour les numéros  de  version)
+qui représente l'identification du type de Minitel
+auprès des serveur vidéotex. Les valeurs courantes
+sont :
+        Cv9 Minitel 2 version 9 (valeur par défaut)
+        Bs5 Minitel 1 version 5
+        Cf5 Minitel 10 version 5
+        Bu6 Minitel 1B version 6
+        Cw3 Minitel 10B version 3
+        Pv2 Minitel 2 Photo
+
+        <Id Ram 1> est une identification que cer­
+tains serveurs vidéotex lisent  pour  information.
+On peut y mettre tout ce que l'on veut.
+
+        <Id Ram 2> est une deuxiéme identification
+utilisée par  certains  serveurs  vidéotex.  Cette
+identification  peut de plus être modifiée par les
+serveurs vidéotex pour y écrire  les  informations
+qui  les  intéressent.  Normalement ce champ n'est
+pas modifiable par les utilisateurs.
+
+        <Nom des serveurs> contient la  liste  par
+défaut  des serveurs de communication. Cette liste
+est formée des noms des serveurs de  communication
+ou  de leurs adresses IP (xxx.xxx.xxx.xxx) séparés
+entre eux par des espaces.
+
+        <Niveau utilisateur> contrôle le  type  de
+messages  qui  seront délivrés à l'utilisateur par
+le Minitel. Plus la valeur est élevée, moins il  y
+a  de messages (jusqu'à 4), plus les messages sont
+directements liés  au  fonctionnement  interne  du
+Minitel (après 4).
+
+        <Chaine d'init> est une suite de caratères
+qui seront transmis au Minitel lors  de  son  ini­
+tialisation  ou  lors du passage au mode Vidéotex.
+Par exemple un Ctrl Q (qui  apparaitra  comme  ^Q)
+fera  apparaitre  le  curseur.  La  chaine  "toto"
+affichera toto a l'ecran.
+
+
+
+        * 13 * Fenêtre de trace
+        =======================
+
+        Cette fenêtre contient la  trace  de  tous
+les  évènements  importants lors d'une utilisation
+du Minitel. Le nombre de message dépend du  Niveau
+utilisateur  saisi  dans  le  Panneau de contrôle.
+Plus ce niveau est élevé et plus les  informations
+sont  précises. Si l'option Popup de la fenetre de
+Log est sélectionnée dans le <Panneau de contrôle>
+cette  fenêtre  s'ouvre  automatiquement lorsqu'un
+message est écrit dedans.
+
+
+
+        * 14 * Saisie d'un nom de fichier
+        =================================
+
+    (*ATTENTION*, faire Annuler pour utiliser l'ascenseur de l'aide)
+
+
+        Cette fenêtre permet de saisir les noms de
+fichier.  Elle  contient  toujours  le dernier nom
+choisi pour un type de fichier. Aucun signe parti­
+culier  n'est  reconnu dedans, en particulier elle
+ne connait pas le ~, * ou ?. Les touches d'édition
+sont  celles  d'Emacs,  particulier les touches du
+curseur pour se déplacer,  Back  Space  et  Delete
+pour  effacer  un caractère et Ctrl W pour effacer
+la selection. Le  Couper/Coller  fonctionne  comme
+dans les xterm. Une fois le nom saisi faire Return
+(Enter) ou cliquer sur OK pour valider  le  choix.
+Cliquer  sur  Annuler  pour  annuler  l'action  en
+cours.
+
+
+
+        * 15 * Saisies diverses
+        =======================
+
+    (*ATTENTION*, faire Annuler pour utiliser l'ascenseur de l'aide)
+
+        La fenêtre  de  saisie  permet  de  saisir
+différentes informations utiles.  L'utilisation et
+les touches  d'éditions  sont  les  mêmes  que  la
+fenêtre Saisie d'un nom de fichier cf. =14=.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,102 @@
+#include "../minitel.tmpl"
+
+SRCS	=	g0216x20.bdf \
+		g0216x40.bdf \
+		g0232x20.bdf \
+		g0232x40.bdf \
+		v_11_16x20.bdf
+
+#if BuildFontsForX11R==3 || defined BdfFonts
+#ifndef BdfFonts
+#define BdfFonts
+#endif
+#else
+#if BuildFontsForX11R==4 || defined SnfFonts
+#ifndef SnfFonts
+#define SnfFonts
+#endif
+#else
+#if BuildFontsForX11R>=5 || defined PcfFonts
+#ifndef PcfFonts
+#define PcfFonts
+#endif
+#endif
+#endif
+#endif
+
+
+#ifdef BdfFonts
+#ifdef FontBaseObj
+#undef FontBaseObj
+#endif
+#define FontBaseObj(basename) basename.bdf
+
+#ifdef UncompressedFontTarget
+#undef UncompressedFontTarget
+#endif
+#define UncompressedFontTarget(basename)		@@\
+FontBaseObj(basename): FontSrc(basename)	
+
+#ifdef CompressedFontTarget
+#undef CompressedFontTarget
+#endif
+#define CompressedFontTarget(basename)		@@\
+FontBaseObj(basename).Z: FontSrc(basename)	@@\
+	$(COMPRESS) <$? >$@
+#endif	/* BdfFonts */
+
+#ifndef FontObj
+#define FontObj(basename) basename.snf
+#endif
+
+OBJS	= FontObj(g0216x20) FontObj(g0216x40) FontObj(g0232x20) \
+	FontObj(g0232x40) FontObj(v_11_16x20)
+
+#if InstallForOW3
+OWOBJS	=	g0216x20.fb \
+		g0216x40.fb \
+		g0232x20.fb \
+		g0232x40.fb \
+		v_11_16x20.fb
+
+#endif
+	
+FONTINSTDIR = $(MINITEL_FONT_PATH)
+
+MakeFonts()
+InstallFonts($(FONTINSTDIR))
+InstallFontAliases($(FONTINSTDIR))
+
+FontTarget(g0216x20)
+FontTarget(g0216x40)
+FontTarget(g0232x20)
+FontTarget(g0232x40)
+FontTarget(v_11_16x20)
+
+
+#if InstallForOW3
+.SUFFIXES:	.fb .bdf
+
+all:: $(OWOBJS) Families.list
+
+.bdf.fb:
+	convertfont -f 80 -b -c VIdeotex -d . -o $* $<
+
+Families.list: $(OWOBJS) Synonyms.list Compat.list
+	bldfamily -d `pwd` -f 80
+
+clean::
+	$(RM) Families.list $(OWOBJS) *.ff
+
+InstallMultipleFlags($(OWOBJS),$(FONTINSTDIR),$(INSTADATFLAGS))
+InstallMultipleFlags(*.ff,$(FONTINSTDIR),$(INSTADATFLAGS))
+
+install:: Families.list
+	MakeDir($(FONTINSTDIR))
+	$(INSTALL) -c $(INSTDATFLAGS) Families.list $(FONTINSTDIR)
+#endif
+	
+depend:
+
+distclean:: clean
+	${RM} Makefile Makefile.bak

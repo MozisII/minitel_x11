@@ -1,0 +1,132 @@
+#
+# minitel.auth
+#
+
+# lists of other servers per media
+VXX_SEE_ALSO	bidon.enst.fr
+X25_SEE_ALSO	137.144.231.225
+
+# list of hosts supporting media
+VXX_AVAILABLE	bidon.enst.fr
+X25_AVAILABLE	137.144.231.225
+
+
+#
+# begin of VXX number authorization
+#
+
+VXX_START_OF_AUTH
+
++@Cal		meunier	11		180
++@Cal		meunier	3613		90
+
+# deny all number which begin explicitly by 16 or 19, shoÿuld use specia
+# sequences: ()nulber for province, (1)nulber for Ile-de-france
+!default	default	16.*	0
+!default	default	19.*	0
+
++@Inf		meunier 3615
+# deny 3614 for netgroup eleves on any host
+!default	@eleves	3614		0
+
+# deny "province" for meunier 
+!default	meunier	(-?).*	0
+
+#deny 40.00.00.00 for anybody on host jokes
+!jokes		default	40000000	0
+
+# meunier could dial any number (or no number ) -> any number
++my_computer	meunier	[,-()+!0-9#*]*		0
++@Cal		meunier	[,-+!0-9#*]*		0
++@Inf		meunier	[,-+!()0-9#*]*		0
+
+# for anybody
+#	green number -> any number begining by 3605
++default	default	3605[-,0-9#*]*	0
+
+#	local communcation taxe	3613 and 3621
++default	default	3613		0
++default	default	3621		0
+
+#	anybody on host netgroup Cal & Inf 0.37 F/mn 
++@Inf		default	3614		600
++@Cal		default	3614		600
+
+#	annuaire electronique
++default	default	11		300
+
+# 	 Paris : -> number begining by 4 [or (1)4] with 8 digit
++default	default	(1)4.......	0
++default	default	4.......	0
+
+#
+# end of authorization for VXX
+#
+VXX_END_OF_AUTH
+
+#
+# begining of services for VXX
+#
+VXX_START_OF_SERVICE
+#
+# dial 3615 code SNCF for 8 min max
+3615	480	SNCF
+
+# dial 3615 code AIR INTER for 8 min max
+3615	480	AIR INTER
+
+# dial 314 code APPLE for 10 min max
+3614	600	APPLE
+3614	600	ENST
+
+
+#dial 3613 code PI.P O with information `complement utile'
+3613	50	PIPO,*complement utile
+
+#dial 3616 code F O O witch password `pass word'
+3616	50	F O O,pass word
+
+#
+VXX_END_OF_SERVICE
+#
+#end of services for VXX
+#
+
+#
+# Begining of authorization for X25 comm.
+#
+X25_START_OF_AUTH
+
+
+# Meunier could make any codes
++default	meunier	.*
+
+X25_END_OF_AUTH
+#
+# End of authorization for X25
+#
+
+#
+# Begining of services for X25
+#
+X25_START_OF_SERVICE
+
+
+# Format:
+#<pattern_matching_number> <A><B><C><D> <duration> ,<service_name>,<complementary_data>,<password>
+# <A> is 1,2 or V for profile PAD_1, PAD_2 or VIDEOTEX.
+# <B> is T,I or V for special keys translation Transparent, ISO 2022 or VIDEOTEX_SPECIAL
+# <C> is 0 or 1 for ??? capacity (not used)
+# <D> is 0 or 1 for ??? capacity (not used)
+# <complementary_data> and <password> may be empty.
+
+2343423462352	2T00	2000	,Ce service n'existe pas ! :-),,
+
+
+#
+# End of X25 services
+#
+X25_END_OF_SERVICE
+#
+# end of file
+#

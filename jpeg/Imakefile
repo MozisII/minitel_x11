@@ -1,0 +1,86 @@
+#include "../minitel.tmpl"
+# source files (independently compilable files)
+
+INCS= jinclude.h jconfig.h jpegdata.h jversion.h jmemsys.h
+
+# documentation, test, and support files
+
+OTHERFILES= ansi2knr.c ckconfig.c example.c
+
+COMOBJECTS=	jutils.o \
+		jerror.o \
+		jmemmgr.o \
+		jmemsys.o
+# decompression objectfiles
+DLIBOBJECTS=	jdmaster.o \
+		jddeflts.o \
+		jbsmooth.o \
+		jdcolor.o \
+		jdhuff.o \
+		jdmcu.o \
+		jdpipe.o \
+		jdsample.o \
+		jquant1.o \
+		jquant2.o \
+		jrevdct.o \
+		jrdjfif.o \
+		jccolor.o \
+		jcdeflts.o \
+		jcexpand.o \
+		jchuff.o \
+		jcmain.o \
+		jcmaster.o \
+		jcmcu.o \
+		jcpipe.o \
+		jcsample.o \
+		jfwddct.o \
+		jwrjfif.o
+
+SRCS=		jutils.c \
+		jerror.c \
+		jmemmgr.c \
+		jmemsys.c \
+		jdmaster.c \
+		jddeflts.c \
+		jbsmooth.c \
+		jdcolor.c \
+		jdhuff.c \
+		jdmcu.c \
+		jdpipe.c \
+		jdsample.c \
+		jquant1.c \
+		jquant2.c \
+		jrevdct.c \
+		jrdjfif.c \
+		jccolor.c \
+		jcdeflts.c \
+		jcexpand.c \
+		jchuff.c \
+		jcmain.c \
+		jcmaster.c \
+		jcmcu.c \
+		jcpipe.c \
+		jcsample.c \
+		jwrjfif.c \
+		jfwddct.c \
+		ansi2knr.c
+
+# These objectfiles are included in libjpeg.a
+OBJS= $(DLIBOBJECTS) $(COMOBJECTS) jdmain.o
+
+LIBNAME = mjpeg
+
+include ../include/Makefile.cp
+
+NormalLibraryTarget($(LIBNAME),$(OBJS))
+BuildIncludes(jdefs.h,$(INCLUDE_DIR),)
+DependTarget()
+
+ansi2knr: ansi2knr.c
+	$(CC) $(CFLAGS) -o ansi2knr ansi2knr.c
+
+clean::
+	${RM} ansi2knr
+
+distclean:: clean
+	${RM} Makefile Makefile.bak

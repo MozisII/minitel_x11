@@ -1,0 +1,3 @@
+#! /usr/local/bin/bash
+ps -ax|grep miniteld|grep -v grep |head -2
+

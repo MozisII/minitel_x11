@@ -1,0 +1,19 @@
+
+#include "../minitel.tmpl"
+
+
+/*SRCS	= key.c net.c bstring.c signaux.c usleep.c mregexp.c*/
+/*OBJS	= key.o net.o bstring.o signaux.o usleep.o mregexp.o*/
+SRCS	= key.c net.c signaux.c usleep.c mregexp.c unique_id.c
+OBJS	= key.o net.o signaux.o usleep.o mregexp.o unique_id.o
+INCS	= key.h mregexp.h net.h usleep.h signaux.h unique_id.h
+
+LIBNAME	= key
+
+NormalLibraryTarget($(LIBNAME),$(OBJS))
+/*NormalDepLibraryTarget((LIBNAME),$(SRCS) $(INCS), $(OBJS))*/
+BuildIncludes($(INCS),$(INCLUDE_DIR),)
+DependTarget()
+
+distclean:: clean
+	${RM} Makefile Makefile.bak

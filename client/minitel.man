@@ -1,0 +1,686 @@
+.TH MINITEL 1 "22 October 1993"
+.SH NAME
+.LP
+minitel - a X11 minitel emulator
+.SH SYNOPSIS
+.LP
+.B
+minitel 
+[-toolkitoptions \&.\&.\&.] [-colors_options \&.\&.\&.] 
+[-\fBdither\fR]
+[-\fBfastscroll\fR]
+[-\fBservername "\fR 
+\fIserver_name\fR [\fIserver_name \fR]\&.\&.\&.\fB"\fR] 
+[-\fBfile\fR 
+.I
+filename] 
+[-\fBpadX3\fR]
+[-\fBaddfontpath\fR \fIfont_path\fR]
+.SH DESCRIPTION
+.LP
+.B
+minitel\fR 
+is a Minitel 1B/10B/2/Photo (i\&.e\&. french videotex terminal) emulator\&. Its implementation is based on the client/server model, where 
+.B
+minitel 
+is the client side and where 
+.I
+miniteld(1) 
+is the server side\&.
+.LP
+.B
+minitel 
+deals with the videotex mode, the "Teleinformatique" mode, the "Mixte" mode and the Protocol layer of the minitel\&. For particular functionality modes of the minitel which have no meaning (like \&`Prise peri-informatique\&') or which haven\&'t been installed yet (PCE \&.\&.\&.), the 
+.B
+minitel 
+program will behave as if these modes weren\&'t available, and nothing will happen\&. To emulate "Teleinformatique" mode and "Mixte" mode, 
+.B
+minitel 
+will open a 
+.I
+xterm(1)\fR, hence in order to run this functionality the system must provide a 
+.I
+xterm(1) 
+program\&. For the same reason the emulation of such mode had the limits of xterm\&.
+.LP
+.B
+minitel 
+also has extra functions\&. There is a recorder/player system, a page save/load/print system and a number load system from the \&`annuaire electronique\&'\&.
+.LP
+Equivalent functionality of <Fct><Key> + <Key> is reacheable by a menu\&.
+.LP
+.B
+minitel 
+uses a config file 
+.I
+minitelrc(5) 
+that configures the minitel\&.
+.LP
+
+.SS Minitel state
+.LP
+A letter in reverse mode is always displayed in the top left corner of the main window\&. This letter indicates in which state the 
+.B
+minitel 
+currently is:
+.LP
+a static 
+.B
+F 
+indicates that the 
+.B
+minitel 
+is in local mode\&.
+.LP
+a blinking 
+.B
+T 
+indicates that the 
+.B
+minitel 
+is initializing communication with the server\&.
+.LP
+a static 
+.B
+T 
+indicates that the 
+.B
+minitel 
+is connected to the server\&.
+.LP
+a blinking 
+.B
+W 
+indicates that the 
+.B
+minitel 
+is waiting for a free line to the modem\&.
+.LP
+a blinking 
+.B
+C 
+indicates that the 
+.B
+minitel 
+has established a connection to a modem line and is waiting for the connection to the videotex server\&.
+.LP
+a static 
+.B
+C 
+indicates that the communication to the videotex server is established\&.
+.LP
+In addition, a second static letter 
+.B
+R 
+appears when the 
+.B
+minitel 
+is sending a page to the printer\&.
+.LP
+
+.SS Telephone
+.LP
+.B
+Numerote 
+clavier: To dial a number\&. A small window will appear, wherein you can tap the number to dial\&. Only standard digits and (,),-,+,"," symbols are meaningful\&. In the case you don\&'t know how the modem is configured for a local number, the inter-zone number and so on, there is a special syntax:
+.LP
+- Each number containing no special character is interpreted as an external number (if you are on a private network)\&.
+.LP
+- Each number beginning with a \&`-\&' is interpreted as a local number\&.
+.LP
+- Each number beginning with a \&`+\&' is interpreted as an international number (in France this means that the modem part will add a leading 19); all digits before \&`+\&' are ignored\&.
+.LP
+- Each number begining with a 
+\&`(\fIx\fR)\&',\fR where 
+.I
+x 
+is a number that give the zone prefix, is an inter-zone number\&. For example, the zone prefix of Paris and its suburbs is \&`1\&'\&. There isn\&'t really a prefix for the provinces, and then 
+.I
+x 
+will be \&`-\&' (dash)\&. Subsequently the modem part will analyze the prefix\&. If the prefix is the same as the local prefix, the modem will just dial the following number\&. If it isn\&'t the local prefix, it will send the interzone prefix (16 for France) followed by the zone prefix and finally the number\&.
+.LP
+- A \&`-\&' (dash) elsewhere in the begining of the number is interpreted as a pause (about 2 sec\&.)\&.
+.LP
+- A\&`,\&' is interpreted as an order to wait for the tonality\&.
+.LP
+.B
+Racroche 
+: If 
+.B
+minitel 
+is in communication it will hang up\&.
+.LP
+.B
+Appeler un service 
+: 
+.B
+minitel 
+will ask to daemons 
+.I
+miniteld(1) 
+for the list of services that are offered\&. You just choose the service and then the daemon will dial the number and compose the access code and eventualy compose some complementary informations\&. At the end of the access to the choosen service the daemon will hangup\&.
+.LP
+.B
+Visualise telechargement 
+: will display  loaded number from the \&`annuaire electronique\&'\&.
+.LP
+.B
+Numerote telechargement 
+: 
+.B
+minitel 
+will enquire for the rang (number at the beginning of line) of the number to dial\&.
+.LP
+
+.SS Status window
+.LP
+The status window reports some informations about communication establishment.
+It contains also a Cancel button. This button is enable when minitel is in wait
+state to obtain a communication line from a busy server and some other servers
+may be available.
+.LP
+
+.SS Main window
+.LP
+To send a special key of minitel you can use either the mouse or the keyboard\&.
+.LP
+- By pressing the second or the third button you will display a "special key" menu\&. After the name of each key  the corresponding shortcut for the keyboar is written\&. For 
+.B
+SUITE, RETOUR, ENVOI 
+shortcuts, press simultaneous the <CTRL>, and the special key will be prefixed by a \&`*\&'\&.
+.LP
+- Pressing the first mouse button with the pointer on a word, will cause the word to be sent\&. If this word is a special key name 
+(\fBSUITE,\fR 
+.B
+RETOUR\fR\&.\&.\&.) the key code will be sent\&. By pressing two times the action will be followed by an 
+.B
+ENVOI\fR\&.
+.LP
+- By pressing Shift key with one of three buttons you will select, insert or
+extend a selection usable for Cut and Paste system. Cut and Paste button are also
+avaible.
+.LP
+
+.SS Fonctions menu
+.LP
+In this menu we can find all the special commands that the minitel can generate using the <Fct> key\&.
+.LP
+
+.SS Pages menu
+.LP
+.B
+Lire une page 
+: loads a screen page from a file created by the next item\&.
+.LP
+.B
+Sauve une page 
+: saves a screen page in a file\&.
+.LP
+.B
+Copie ecran 
+: performs a screen dump to the printer\&.
+.LP
+.B
+Copie ecran en texte 
+: performs a screen print in ascii to the printer\&. All graphics are lost\&.
+.LP
+
+.SS Fichiers
+.LP
+.B
+Lecteur/Enregistreur 
+: is a play back/recorder tool\&. When selected, a 
+.B
+Lecteur 
+window is opened\&.
+.LP
+.B
+Quitte\fR: Quits 
+.B
+minitel\fR\&.
+.LP
+
+.SS Config
+.LP
+.B
+Panneau de control 
+: Posts a control panel of the 
+.B
+minitel\fR\&.
+.LP
+.B
+Scrolling rapide 
+: Toggles the status of fast/slow scrolling\&. When the 
+.B
+minitel 
+is in the fast scrolling mode and the main window is partially or completely overlapped by another, and in addition there is a scroll, some parts might not be updated\&. However in the slow scrolling mode no problems are encountered with scrolling\&. As the name says it all, fast scrolling is faster\&. This mode is usefull on a slow X server or on an overloaded network\&.
+.LP
+.B
+Boutons annexes 
+: Toggles the visibility of 
+.B
+minitel 
+special keys under the main window\&. These keys are disposed like a true Minitel\&.
+.LP
+.B
+Dithering 
+: switch display in dithering mode\&.
+.LP
+.B
+Niveaux de gris 
+: switch display in grey scale mode\&.
+.LP
+.B
+Couleur 
+: switch display in color mode\&.
+.LP
+.B
+Noir et blanc 
+: swicth display in black and white mode\&.
+.LP
+
+.SS Timer
+.LP
+This part gives the time of the current or last communication\&.
+.LP
+
+.SS Lecteur window
+.LP
+.B
+Lire un fichier 
+: opens a file created by the next item for reading or writing\&.\&.
+.LP
+.B
+Creer un fichier 
+: creates a new file (erases it, after confirmation, if it already exists) to save a sequence of command from the 
+.B
+minitel\fR\&.
+.LP
+.B
+Close le fichier 
+: closes the file opened by the previous items\&.
+.LP
+.B
+Pause a la page 
+: stops the playing mode when a new page is reached\&. Some videotex servers don\&'t send the special code of a new page, and hence the 
+.B
+minitel 
+doesn\&'t stop\&.
+.LP
+A 
+.B
+scroll bar 
+that indicates the position in the file\&. If the 
+.B
+scroll bar 
+is full then the file is empty or no file is opened\&. The cursor can be moved by using the pointer while pressing a mouse button\&.
+.LP
+A set of buttons that are, in order: rewind to begin, rewind, play, record, stop, forward, go to end, step by step\&. The rewind, forward and step by step are auto-repeat buttons\&.
+.LP
+.B
+Effacer la fin du 
+.B
+fichier 
+: clears the end of the file after confirmation\&.
+.LP
+\fBA speed selector\fR: that controls the replay speed of videotex sequences.
+.LP
+At particular times some buttons may not be selectable\&. If a file is not writable or if no file is opened some buttons may not be usable\&.
+.LP
+
+.LP
+.SS Panneau de control
+.LP
+This pannel is used to show and change the 
+.B
+minitel 
+configuration\&. It also permit to Save/Load the default configuration in the file 
+.I
+$HOME/\&.minitelrc\fR\&. 
+.LP
+.B
+Clavier etendu 
+: Permit or denied generation of the control character with keyboard\&.
+.LP
+.B
+Clavier CSI/C0 
+: Cursors generate CSI (ansi) or C0 codes\&.
+.LP
+.B
+Majuscules/Minuscules 
+: Map keys in upper/lower case by default\&.
+.LP
+.B
+Masquage/Demasquage 
+: Permit/denies to mask the character marked with the mask attribut\&.
+.LP
+.B
+Mode page/rouleau 
+: Selects mode  page or roll when the minitel cursor goes up or down the screen\&. In page mode the cursor appear at the opposite side of the screen\&. In roll mode the screen is scrolled\&.
+.LP
+.B
+Compatibilite PAD-X3 
+: Switches off/on the compatibility with Pad X3\&.
+.LP
+.B
+Scrolling rapide 
+: An other switch to change state of fast scrolling (see higherup)\&.
+.LP
+.B
+Bouttons annexes 
+: An other switch to view or remove special Minitel keys\&.
+.LP
+.B
+Affichage fluidifie
+: Provides a smoothing display of char during V23 (1200/75) communications.
+Animations are better. 
+.LP
+.B
+Popup de la fenetre Log
+: When messages are printed in \fBFenetre de Trace\fR, this last one will be
+poped up.
+.LP
+.B
+Vitesse de lecture
+: This field is the numeric value of the \fBSpeed selector\fR from the
+\fBLecteur window\fR.
+.LP
+.B
+Id Rom 
+: Gives the string that is submit when the type of Minitel is asked\&. The default value is 
+.B
+Cv9 
+that is the identification of a TELIC Minitel 2\&. The field must have 3 characters\&. The first character gives the constructor that is 
+.B
+C 
+for TELIC or MATRA, 
+.B
+B 
+for RPIC and TRT and 
+.B
+A 
+for MATRA\&. The second letter gives the type of Minitel that is 
+.B
+b, c 
+and 
+.B
+r 
+for Minitel 1, 
+.B
+s 
+for Color Minitel 1, 
+.B
+d 
+and 
+.B
+f 
+for Minitel 10, 
+.B
+u 
+for Minitel 1B, 
+.B
+w 
+for Minitel 10B, 
+.B
+v 
+for Minitel 2, 
+.B
+z 
+for Minitel 12 and 
+.B
+y 
+for Minitel 5\&. Note that just Minitel 
+.B
+Ay 
+exist for now\&.
+The last character gives the version and goes in ASCII from 
+.B
+0 
+to 
+.B
+\&.\&.\&. 
+(the last know now is 
+.B
+< 
+for 
+.B
+Cu<\fR)\&.
+There is also the complete identification \fIPv2\fR for the Minnitel Photo.
+.LP
+.B
+Id Ram 1 
+: Is a user configurable identification that can be viewed by service servers\&. This field must have 0 to 20 characters\&.
+.LP
+.B
+Id Ram 2 
+: Is a server configurable identification that can be viewed and modified by service servers\&. This field must have 0 to 20 characters\&.
+.LP
+.B
+Nom des serveurs
+: Contains the hosts names where server daemons are running\&.
+Hosts names are separated by blanks.
+.LP
+.B
+Niveau utilisateur 
+: Gives the user level of the program\&. Quantity of messages depends of this level\&. It must be between 
+.B
+0 
+and 
+.B
+9\fR\&.
+.LP
+.B
+Chaine d'init.
+: Contains a char sequence that will be sent to minitel while initializing or
+reseting to videotex state.
+
+.LP
+.B
+Charger, Sauver 
+: Load and save configuration from/in 
+.I
+$HOME/\&.minitelrc\fR\&.
+.LP
+.B
+Quitte 
+: Unpost this panel\&.
+.SS RESOURCES
+.LP
+.B
+black 
+( Class MonoBlack ): black color\&.
+.LP
+.B
+red 
+( Class MonoWhite ): red color\&.
+.LP
+.B
+green 
+( Class MonoWhite ): green color\&.
+.LP
+.B
+yellow 
+( Class MonoWhite ): yellow color\&.
+.LP
+.B
+magenta 
+( Class MonoWhite ): magenta color\&.
+.LP
+.B
+blue 
+( Class MonoWhite ): cyan color\&.
+.LP
+.B
+white 
+( Class MonoWhite ): white color\&.
+.LP
+.B
+cyan 
+( Class MonoWhite ): cyan color\&.
+.LP
+.B
+fontG02 
+( Class Font ): font for characters of set 0 & 2 in single size\&. Default g02_16x20\&.
+.LP
+.B
+fontG02_1x2 
+( Class Font ): Font for characters of set 0 & 2 in double height\&. Default G02_32x20\&.
+.LP
+.B
+fontG02_2x2 
+( Class Font ): Font for characters of set 0 & 2 in double size\&. Default g02_32x40\&.
+.LP
+.B
+fontG02_2x1 
+( Class Font ): Font for characters of set 0 & 2 in double width\&. Default g02_16x40\&.
+.LP
+.B
+fontG11 
+( Class Font ): Font for characters of set 1 full and separate\&. Default videotex_g11_16x20\&.
+.LP
+.B
+dither 
+( Class Dither ): Boolean for the dithering mode\&. Default is False for a color display and True for a black&white display\&.
+.LP
+.B
+commandeImpression 
+( Class CommandeImpression ): Command used to print the screen\&. \&`%s\&' in the string will be replaced by the temporary name of the dump file in a X11 window dump format\&. Default \&`lpr %s\&'\&.
+.LP
+.B
+commandeCopieTexte 
+( Class CommandeCopieTexte ): Command used to print in ascii the screen\&. \&`%s\&' in the string will be replaced by the temporary name of the dump file in a ascii format\&. Default \&`lpr %s\&'\&.
+.LP
+.B
+addFontPath
+( Class AddFontPath): Font path to be added to X11 server font path (see
+\fIxset(1)\fR) if minitel is unable to load special fonts at startup\&.
+.LP
+.B
+playerFile
+( Class File): File to be loaded in \fBLecteur\fR at startup\&.
+.LP
+.B
+serverName 
+( Class ServerName ): hostnames of servers where daemons
+.B
+miniteld 
+are running\&.
+.LP
+.B
+fastScroll 
+( Class FastScroll ): Boolean for the fast scrolling\&.
+.LP
+.B
+padX3 
+( Class PadX3 ): Boolean to select compatibility mod with Pad-X3\&.
+.LP
+.B
+kbdC0 
+( Class KbdC0 ): Keyboard cursors translation in C0 mode\&.
+.LP
+.B
+kbdNoC0 
+( Class KbdNoC0 ): Keyboard cursors translation in CSI mode\&.
+.LP
+.B
+kbdNoEtend 
+( Class KbdNoEtend ): Keyboard cursors translation without \&'mode etendu\&'\&.
+.SH OPTIONS
+.LP
+-\fBdither\fR:\fR Forces the 
+.B
+minitel 
+to use dithering mode (automatic on monochrome screen)
+.LP
+-\fBpadX3\fR:\fR select compatibility with Pad-X3\&.
+.LP
+-\fBfastscroll\fR:\fR Forces the 
+.B
+minitel 
+to use 
+.B
+fast scrolling mode 
+(see higherup)\&.
+.LP
+-\fBservername\fR 
+.I
+server_names \&.\&.\&.\fR: Tells the 
+.B
+minitel 
+to connect to
+.I
+server_names 
+servers to open the communication\&.
+.LP
+-\fBfile\fR 
+.I
+filename\fR: the 
+.B
+minitel 
+reads the informations in the file 
+.I
+filename\fR\&.
+.LP
+-\fBaddfontpath\fR \fIfont_path\fR: tells minitel to add \fIfont_path\fR in
+font path of X11 server if minitel can't load special fonts at startup\&.
+.SS -colors_options
+.LP
+-\fBwhite\fR 
+.I
+colorname\fR: color to use for white\&. default: "white"\&.
+.LP
+-\fBred\fR 
+.I
+colorname\fR: color to use for red\&. default: "red"\&.
+.LP
+-\fBgreen\fR 
+.I
+colorname\fR: color to use for green\&. default: "green"\&.
+.LP
+-\fByellow\fR 
+.I
+colorname\fR: color to use for yellow\&. default: "yellow"\&.
+.LP
+-\fBblue\fR 
+.I
+colorname\fR: color to use for blue\&. default "blue"\&.
+.LP
+-\fBmagenta\fR 
+.I
+colorname\fR: color to use for magenta\&. default "magenta"\&.
+.LP
+-\fBcyan\fR 
+.I
+colorname\fR: color to use for magenta\&. default "cyan"\&.
+.LP
+-\fBblack\fR 
+.I
+colorname\fR: color to use for black\&. default "black"\&.
+.SS -toolkitoptions
+.LP
+general toolkit options\&.
+.SH FILES
+.LP
+/usr/lib/X11/app-defaults/MInitel
+.LP
+~/\&.Xdefaults
+.LP
+~/\&.minitelrc
+.LP
+/usr/local/lib/minitel/minitel.aide
+.SH SEE ALSO
+.LP
+\fIminiteld\fR(n), \fIminitelrc\fR(5),  \fIxset\fR(1),
+.I
+Aide du minitel
+,
+.I
+Athena Widget Set
+.SH BUGS
+There are probably some and are to be found\&.
+.SH COPYRIGHT
+.LP
+Copyright Sylvain Meunier 1992-1993\&. See Copyright file from source for a full statement of rights and permissions\&.
+.SH AUTHOR
+.LP
+Sylvain Meunier (ENST)\&. Email: meunier@inf\&.enst\&.fr
